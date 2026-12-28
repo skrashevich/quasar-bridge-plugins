@@ -4,7 +4,7 @@
 
 **Программы работают с правами Bridge.** Устанавливайте расширения только из источников, которым доверяете.
 
-[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/6a7d2a305704b90b85df483fa8f9d822e684895d/plugins/catalog/README.md) · [Индекс JSON](catalog.json)
+[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/6d70079d5d7d54afc6e7c1c79c4f02e07821ec5a/plugins/catalog/README.md) · [Индекс JSON](catalog.json)
 
 ## Плагины для колонки
 
