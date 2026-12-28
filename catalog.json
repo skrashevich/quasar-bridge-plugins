@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "sequence": 1798480482742,
-  "expires": "2027-01-11T17:54:42.742730359Z",
+  "sequence": 1798488831850,
+  "expires": "2027-01-11T20:13:51.850789934Z",
   "entries": [
     {
       "id": "airplay",
@@ -64,6 +64,23 @@
       "manifest_sha256": "3ce4ba5507020d4e2ad2aecbd3a6924a52f518aa750c0e5b164681c730fe852c",
       "targets": [
         "linux-sh"
+      ]
+    },
+    {
+      "id": "rubert",
+      "name": "RuBERT Tiny",
+      "summary": "Локальная классификация русских фраз. Выбирает Алису, языковую модель, умный дом или разрешённую команду.",
+      "version": "1.0.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 501415957,
+      "tag": "rubert-v1.0.0",
+      "manifest_sha256": "d4c9c54ad130e33b9993350240a60aa33ecbc092d73e4d807fb7299633b60228",
+      "targets": [
+        "linux-amd64",
+        "linux-arm64",
+        "linux-armv7"
       ]
     },
     {
