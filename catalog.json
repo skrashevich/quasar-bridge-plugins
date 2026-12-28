@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "sequence": 1798454099137,
-  "expires": "2027-01-11T10:34:59.137886442Z",
+  "sequence": 1798458175822,
+  "expires": "2027-01-11T11:42:55.822458798Z",
   "entries": [
     {
       "id": "airplay",
@@ -38,13 +38,13 @@
       "id": "count-question",
       "name": "Длина фразы",
       "summary": "Считает слова или символы во всей голосовой команде вместе с префиксом.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "repository": "skrashevich/quasar-bridge-plugins",
       "repository_id": 1514731663,
       "owner_id": 15078499,
-      "release_id": 500460569,
-      "tag": "count-question-v1.0.0",
-      "manifest_sha256": "d75691ea71aa872ba15aba5a9d8a84dec9bdd8031e00a4e9a174c783922802c0",
+      "release_id": 500786468,
+      "tag": "count-question-v1.0.1",
+      "manifest_sha256": "7045ffa5787d33e0e2dd2ec836645202765c322c8d95ef854a919d78a3d00063",
       "targets": [
         "linux-amd64",
         "linux-arm64",
@@ -128,6 +128,21 @@
       "manifest_sha256": "5a4a64376636236c7afe93d1433ca73f52ceca87d9405742cdb4182d818d52ca",
       "targets": [
         "linux-sh"
+      ]
+    },
+    {
+      "id": "tinyasr",
+      "name": "TinyASR",
+      "summary": "Распознаёт русскую, английскую и украинскую речь на колонке. Модель и детектор конца фразы входят в пакет.",
+      "version": "1.0.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500785582,
+      "tag": "tinyasr-v1.0.0",
+      "manifest_sha256": "d3a891c2df5ff8f6e33ca1cb3a139a843d4ac4a2a31c13bf3b3ffcf48b666ead",
+      "targets": [
+        "linux-arm64"
       ]
     },
     {

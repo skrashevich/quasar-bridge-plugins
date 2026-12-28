@@ -4,7 +4,7 @@
 
 **Программы работают с правами Bridge.** Устанавливайте расширения только из источников, которым доверяете.
 
-[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/2b7cfbfdfcd43987edf2b8e2bf4fbeb956b7818b/plugins/catalog/README.md) · [Индекс JSON](catalog.json)
+[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/6a7d2a305704b90b85df483fa8f9d822e684895d/plugins/catalog/README.md) · [Индекс JSON](catalog.json)
 
 ## Плагины для колонки
 
@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | AirPlay | Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения. | [1.2.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/airplay-v1.2.0) |
 | SoundCloud | Поиск треков, исполнителей, альбомов и плейлистов SoundCloud. Очередь и управление плеером колонки. Личная библиотека доступна после входа. | [1.1.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/soundcloud-v1.1.0) |
+| TinyASR | Распознаёт русскую, английскую и украинскую речь на колонке. Модель и детектор конца фразы входят в пакет. | [1.0.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/tinyasr-v1.0.0) |
 | YouTube Music | Поиск, очередь и управление YouTube Music. В комплект для Станции 2 входит плеер ytm-alice 0.7.8. | [1.1.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/yt-music-v1.1.0) |
 
 ## Примеры для разработчиков
@@ -21,7 +22,7 @@
 | Расширение | Описание | Выпуск |
 | --- | --- | --- |
 | Приветствие | Здоровается и прощается без сети. Встроенный пример на sh. | [1.0.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/bridge-hello-v1.0.0) |
-| Длина фразы | Считает слова или символы во всей голосовой команде вместе с префиксом. | [1.0.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/count-question-v1.0.0) |
+| Длина фразы | Считает слова или символы во всей голосовой команде вместе с префиксом. | [1.0.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/count-question-v1.0.1) |
 | Счётчик | Считает подходы, круги или чашки кофе. Значение сохраняется между вызовами. Требуются sh и mv. | [1.0.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/counter-v1.0.0) |
 | Список покупок | Запоминает до 50 покупок на устройстве с Bridge. Можно добавлять и вычёркивать по одному названию или прочитать весь список. | [1.0.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/shopping-list-v1.0.0) |
 | Состояние колонки | Проверяет свободное место, доступную память и время работы на устройстве с Bridge. Нужны sh, df, awk и Linux с /proc. | [1.0.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/station-status-v1.0.0) |
