@@ -3,7 +3,7 @@
   "protocol": 1,
   "id": "yt-music",
   "name": "YouTube Music",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "summary": "Поиск, очередь и управление YouTube Music. В комплект для Станции 2 входит плеер ytm-alice 0.7.8.",
   "install_instructions": "На Станции 2 оставьте режим «Автоматически». Если на выбранном порту уже работает ytm-alice, расширение подключится к нему. Чтобы избежать повторной обработки фраз, отключите у внешнего плеера голосовые команды. Если плеера нет, расширение запустит встроенный.\n\nВход в Google необязателен. Для лайков и личных плейлистов нажмите «Войти по коду» в разделе YouTube Music.",
   "license": "Apache-2.0",
@@ -43,6 +43,7 @@
   "actions": {
     "play": {
       "title": "Найти и включить",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "ютуб включи",
@@ -66,6 +67,7 @@
     },
     "recommendations": {
       "title": "Рекомендации",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "ютуб рекомендации",
@@ -79,6 +81,7 @@
     },
     "likes": {
       "title": "Понравившиеся композиции",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "ютуб мои лайки",
@@ -92,6 +95,7 @@
     },
     "what": {
       "title": "Что сейчас играет",
+      "dialogue": "append",
       "effect": "read",
       "prefixes": [
         "ютуб что играет",
@@ -103,6 +107,7 @@
     },
     "pause": {
       "title": "Пауза",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "ютуб пауза",
@@ -114,6 +119,7 @@
     },
     "resume": {
       "title": "Продолжить",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "ютуб продолжи",
@@ -125,6 +131,7 @@
     },
     "next": {
       "title": "Следующая композиция",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "ютуб дальше",
@@ -138,6 +145,7 @@
     },
     "previous": {
       "title": "Предыдущая композиция",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "ютуб назад",
@@ -151,6 +159,7 @@
     },
     "restart": {
       "title": "Повторить с начала",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "ютуб сначала",
@@ -162,6 +171,7 @@
     },
     "halt": {
       "title": "Остановить",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "ютуб стоп",
@@ -174,6 +184,7 @@
     "queue": {
       "title": "Очередь",
       "example": "Ютуб очередь",
+      "dialogue": "append",
       "effect": "read",
       "tool": "Проверить ближайшие треки в очереди YouTube Music.",
       "prefixes": [
@@ -184,23 +195,27 @@
     },
     "start": {
       "title": "Запустить службу",
+      "dialogue": "preserve",
       "effect": "write",
       "example": "Подключи управление YouTube Music",
       "timeout_ms": 20000
     },
     "status": {
       "title": "Проверить связь",
+      "dialogue": "preserve",
       "effect": "read",
       "example": "Проверь соединение с плеером",
       "timeout_ms": 3000
     },
     "stop": {
       "title": "Отключить службу",
+      "dialogue": "preserve",
       "effect": "write",
       "example": "Отключи управление YouTube Music"
     },
     "media": {
       "title": "Управление плеером",
+      "dialogue": "preserve",
       "effect": "write",
       "example": "Следующий трек",
       "tool": "Управлять активным воспроизведением YouTube Music. stop останавливает трек.",
@@ -223,18 +238,21 @@
     "login": {
       "title": "Войти по коду",
       "example": "Войти по коду",
+      "dialogue": "preserve",
       "effect": "write",
       "timeout_ms": 25000
     },
     "cancel-login": {
       "title": "Отменить вход",
       "example": "Отменить вход",
+      "dialogue": "preserve",
       "effect": "write",
       "timeout_ms": 25000
     },
     "logout": {
       "title": "Выйти из аккаунта",
       "example": "Выйти из аккаунта",
+      "dialogue": "preserve",
       "effect": "write",
       "timeout_ms": 25000
     }

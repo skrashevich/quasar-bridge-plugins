@@ -3,7 +3,7 @@
   "protocol": 1,
   "id": "soundcloud",
   "name": "SoundCloud",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "service": "stdio",
   "media": true,
   "playback": true,
@@ -70,21 +70,25 @@
     "start": {
       "title": "Запустить службу",
       "example": "Запусти службу SoundCloud",
+      "dialogue": "preserve",
       "effect": "write"
     },
     "status": {
       "title": "Проверить состояние",
       "example": "Состояние службы SoundCloud",
+      "dialogue": "preserve",
       "effect": "read"
     },
     "stop": {
       "title": "Отключить службу",
       "example": "Отключи службу SoundCloud",
+      "dialogue": "preserve",
       "effect": "write"
     },
     "play": {
       "title": "Включить",
       "example": "Саундклауд включи джаз",
+      "dialogue": "preserve",
       "effect": "write",
       "tool": "Включить трек, исполнителя, альбом, плейлист или ссылку SoundCloud по явной просьбе. Для альбома начни запрос со слова «альбом», для исполнителя — «исполнителя».",
       "prefixes": [
@@ -117,6 +121,7 @@
     "find": {
       "title": "Найти треки",
       "example": "Саундклауд найди эмбиент",
+      "dialogue": "append",
       "effect": "read",
       "tool": "Найти до пяти треков в SoundCloud без запуска. Вернуть список для выбора по номеру.",
       "prefixes": [
@@ -141,6 +146,7 @@
     "select": {
       "title": "Включить по номеру",
       "example": "Саундклауд номер 2",
+      "dialogue": "preserve",
       "effect": "write",
       "tool": "Включить выбранный пользователем номер из последнего поиска SoundCloud.",
       "prefixes": [
@@ -165,6 +171,7 @@
     "what": {
       "title": "Что играет",
       "example": "Саундклауд что играет",
+      "dialogue": "append",
       "effect": "read",
       "tool": "Назвать текущий трек SoundCloud.",
       "prefixes": [
@@ -176,6 +183,7 @@
     "queue": {
       "title": "Очередь",
       "example": "Саундклауд очередь",
+      "dialogue": "append",
       "effect": "read",
       "tool": "Показать текущий и следующие треки SoundCloud.",
       "prefixes": [
@@ -186,6 +194,7 @@
     "likes": {
       "title": "Мои лайки",
       "example": "Саундклауд мои лайки",
+      "dialogue": "preserve",
       "effect": "write",
       "tool": "Включить лайки пользователя в SoundCloud.",
       "prefixes": [
@@ -199,6 +208,7 @@
     "library": {
       "title": "Мои плейлисты",
       "example": "Саундклауд мои плейлисты",
+      "dialogue": "preserve",
       "effect": "read",
       "tool": "Перечислить личные плейлисты SoundCloud.",
       "prefixes": [
@@ -211,6 +221,7 @@
     "uploads": {
       "title": "Мои загрузки",
       "example": "Саундклауд мои загрузки",
+      "dialogue": "preserve",
       "effect": "write",
       "tool": "Включить треки, загруженные пользователем в SoundCloud.",
       "prefixes": [
@@ -223,6 +234,7 @@
     "related": {
       "title": "Похожие треки",
       "example": "Саундклауд похожее",
+      "dialogue": "preserve",
       "effect": "write",
       "tool": "Включить похожие на текущий трек SoundCloud.",
       "prefixes": [
@@ -235,6 +247,7 @@
     "personal": {
       "title": "Включить мой плейлист",
       "example": "Саундклауд мой плейлист Для работы",
+      "dialogue": "preserve",
       "effect": "write",
       "tool": "Включить личный плейлист SoundCloud по названию.",
       "prefixes": [
@@ -257,6 +270,7 @@
     "favorite": {
       "title": "Изменить отметку «Нравится»",
       "example": "Саундклауд лайк",
+      "dialogue": "preserve",
       "effect": "write",
       "tool": "По явной просьбе добавить текущий трек SoundCloud в избранное (like) или удалить из него (unlike).",
       "prefixes": [
@@ -283,6 +297,7 @@
     "control": {
       "title": "Команды плеера",
       "example": "Саундклауд пауза",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "саундклауд пауза",
@@ -306,6 +321,7 @@
     "media": {
       "title": "Управление музыкой",
       "example": "Следующий трек",
+      "dialogue": "preserve",
       "effect": "write",
       "tool": "Управлять активной очередью SoundCloud, повтором и перемешиванием.",
       "parameters": {

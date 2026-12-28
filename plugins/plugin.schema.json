@@ -119,6 +119,7 @@
         "title":{"$ref":"#/$defs/label"},
         "tool":{"type":"string","minLength":1,"maxLength":512},
         "exact":{"type":"boolean"},"suppress_listening":{"type":"boolean"},
+        "dialogue":{"enum":["preserve","append","reset"],"default":"preserve"},
         "parameters":{"type":"object","maxProperties":8,"propertyNames":{"$ref":"#/$defs/key"},"additionalProperties":{"$ref":"#/$defs/parameter"}},
         "voice_arguments":{"$ref":"#/$defs/arguments"},
         "effect":{"enum":["read","write"]},

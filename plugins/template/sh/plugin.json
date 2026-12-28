@@ -3,7 +3,7 @@
   "protocol": 1,
   "id": "bridge-hello",
   "name": "Приветствие",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "summary": "Здоровается и прощается без сети. Встроенный пример на sh.",
   "license": "Apache-2.0",
   "data_version": 1,
@@ -11,12 +11,14 @@
   "actions": {
     "hello": {
       "title": "Поздороваться",
+      "dialogue": "preserve",
       "effect": "read",
       "prefixes": ["поздоровайся со мной"],
       "example": "Поздоровайся со мной"
     },
     "bye": {
       "title": "Попрощаться",
+      "dialogue": "reset",
       "effect": "read",
       "prefixes": ["попрощайся со мной"],
       "example": "Попрощайся со мной"

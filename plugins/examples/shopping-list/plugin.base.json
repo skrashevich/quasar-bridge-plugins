@@ -3,7 +3,7 @@
   "protocol": 1,
   "id": "shopping-list",
   "name": "Список покупок",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "summary": "Запоминает до 50 покупок на устройстве с Bridge. Можно добавлять и вычёркивать по одному названию или прочитать весь список.",
   "license": "Apache-2.0",
   "data_version": 1,
@@ -25,6 +25,7 @@
   "actions": {
     "add": {
       "title": "Добавить покупку",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "добавь в покупки",
@@ -34,6 +35,7 @@
     },
     "remove": {
       "title": "Вычеркнуть покупку",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "вычеркни из покупок",
@@ -43,6 +45,7 @@
     },
     "list": {
       "title": "Прочитать список",
+      "dialogue": "append",
       "effect": "read",
       "prefixes": [
         "прочитай список покупок",

@@ -3,7 +3,7 @@
   "protocol": 1,
   "id": "counter",
   "name": "Счётчик",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "summary": "Считает подходы, круги или чашки кофе. Значение сохраняется между вызовами. Требуются sh и mv.",
   "license": "Apache-2.0",
   "data_version": 1,
@@ -14,6 +14,7 @@
   "actions": {
     "add": {
       "title": "Прибавить один",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "плюс один на счётчике",
@@ -23,6 +24,7 @@
     },
     "undo": {
       "title": "Вычесть один",
+      "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
         "минус один на счётчике",
@@ -32,6 +34,7 @@
     },
     "value": {
       "title": "Назвать значение",
+      "dialogue": "append",
       "effect": "read",
       "prefixes": [
         "сколько на счётчике",
