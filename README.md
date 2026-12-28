@@ -4,7 +4,7 @@
 
 **Программы работают с правами Bridge.** Устанавливайте расширения только из источников, которым доверяете.
 
-[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/55ea912f6e2244c761331b903d2c1c9748d078bc/plugins/catalog/README.md) · [Индекс JSON](catalog.json)
+[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/86116db4d5a0cd1e96ed14f1f12433bdfe63a776/plugins/catalog/README.md) · [Индекс JSON](catalog.json)
 
 ## Плагины для колонки
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | AirPlay | Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения. | [1.2.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/airplay-v1.2.1) |
 | SoundCloud | Поиск треков, исполнителей, альбомов и плейлистов SoundCloud. Очередь и управление плеером колонки. Личная библиотека доступна после входа. | [1.1.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/soundcloud-v1.1.1) |
-| TinyASR | Распознаёт русскую, английскую и украинскую речь на колонке. Модель и детектор конца фразы входят в пакет. | [1.0.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/tinyasr-v1.0.1) |
+| TinyASR | Распознаёт русскую, английскую и украинскую речь на колонке. Модель и детектор конца фразы входят в пакет. | [1.0.2](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/tinyasr-v1.0.2) |
 | YouTube Music | Поиск, очередь и управление YouTube Music. В комплект для Станции 2 входит плеер ytm-alice 0.7.8. | [1.1.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/yt-music-v1.1.1) |
 
 ## Примеры для разработчиков
