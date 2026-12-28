@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	rpc "github.com/skrashevich/quasar-bridge/internal/airplayrpc"
+	rpc "github.com/skrashevich/quasar-bridge-plugins/airplayrpc"
 )
 
 func TestServiceRejectsInvalidFirstRequest(t *testing.T) {

@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	rpc "github.com/skrashevich/quasar-bridge/internal/airplayrpc"
+	rpc "github.com/skrashevich/quasar-bridge-plugins/airplayrpc"
 	airplay "github.com/skrashevich/station-airplay"
 )
 

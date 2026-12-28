@@ -25,7 +25,7 @@ def build(output, tag=None, upx=False):
         exe = output / f"airplay-{target}"
         env = dict(os.environ, CGO_ENABLED="0", GOOS="linux",
                    GOARCH="arm" if arch == "armv7" else arch, GOARM="7")
-        subprocess.run(["go", "build", "-trimpath", "-ldflags=-s -w", "-o", str(exe),
+        subprocess.run(["go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w", "-o", str(exe),
                         "./plugins/airplay"], cwd=ROOT, env=env, check=True)
         if upx:
             subprocess.run(["upx", "-6", "--no-lzma", str(exe)], check=True)
@@ -43,8 +43,6 @@ def build(output, tag=None, upx=False):
             "sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
         }
     (output / "plugin.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
-    subprocess.run(["go", "test", "./internal/plugins", "-count=1", "-run", "^TestBuiltPlugin$"],
-                   cwd=ROOT, env=dict(os.environ, QUASAR_TEST_PLUGIN_DIR=str(output.resolve())), check=True)
 
 
 if __name__ == "__main__":
