@@ -16,6 +16,7 @@ REPO = "skrashevich/quasar-bridge-plugins"
 BRANCH = "plugin-catalog"
 CATALOG = ROOT / "plugins/catalog"
 OFFICIAL = json.loads((CATALOG / "official.json").read_text())
+EXAMPLES = {"bridge-hello", "counter", "station-status", "count-question", "shopping-list", "stopwatch"}
 DIST = ROOT / "dist/plugins"
 CHECKER = ROOT / "dist/catalog"
 
@@ -138,13 +139,28 @@ def readme(index, commit):
         "**Программы работают с правами Bridge.** Устанавливайте расширения только из источников, которым доверяете.", "",
         f"[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/cdx/plugin-repository/docs/plugins.md) · [Предложить расширение]({root}/plugins/catalog/README.md) · "
         "[Индекс JSON](catalog.json)", "",
-        "| Расширение | Описание | Выпуск |",
-        "| --- | --- | --- |",
     ]
+    plugins, community, examples = [], [], []
     for card in index["entries"]:
-        link = f"https://github.com/{card['repository']}/releases/tag/{card['tag']}"
-        lines.append(f"| {label(card['name'])} | {label(card['summary'])} | [{card['version']}]({link}) |")
-    return "\n".join(lines) + "\n"
+        if card["repository"] != REPO:
+            community.append(card)
+        elif card["id"] in EXAMPLES:
+            examples.append(card)
+        else:
+            plugins.append(card)
+    for title, cards in (("Плагины для колонки", plugins), ("Плагины сообщества", community),
+                         ("Примеры для разработчиков", examples)):
+        if not cards:
+            continue
+        lines.extend([f"## {title}", ""])
+        if cards is examples:
+            lines.extend(["Тестовые плагины для изучения протокола и разработки собственных расширений.", ""])
+        lines.extend(["| Расширение | Описание | Выпуск |", "| --- | --- | --- |"])
+        for card in cards:
+            link = f"https://github.com/{card['repository']}/releases/tag/{card['tag']}"
+            lines.append(f"| {label(card['name'])} | {label(card['summary'])} | [{card['version']}]({link}) |")
+        lines.append("")
+    return "\n".join(lines)
 
 
 def publish():
