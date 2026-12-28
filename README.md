@@ -4,13 +4,13 @@
 
 **Программы работают с правами Bridge.** Устанавливайте расширения только из источников, которым доверяете.
 
-[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/cdx/plugin-repository/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/751087fb20fa44459348c8f03fef6d400b16eb78/plugins/catalog/README.md) · [Индекс JSON](catalog.json)
+[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/cdx/plugin-repository/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/4c25097ea517947a0f19f0a87592b255321e898b/plugins/catalog/README.md) · [Индекс JSON](catalog.json)
 
 ## Плагины для колонки
 
 | Расширение | Описание | Выпуск |
 | --- | --- | --- |
-| AirPlay | Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения. | [1.1.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/airplay-v1.1.0) |
+| AirPlay | Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения. | [1.2.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/airplay-v1.2.0) |
 | SoundCloud | Поиск треков, исполнителей, альбомов и плейлистов SoundCloud. Очередь и управление плеером колонки. Личная библиотека доступна после входа. | [1.1.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/soundcloud-v1.1.0) |
 | YouTube Music | Поиск, очередь и управление YouTube Music. В комплект для Станции 2 входит плеер ytm-alice 0.7.8. | [1.1.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/yt-music-v1.1.0) |
 

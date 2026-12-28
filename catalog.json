@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "sequence": 1798441725684,
-  "expires": "2027-01-11T07:08:45.684486845Z",
+  "sequence": 1798442282684,
+  "expires": "2027-01-11T07:18:02.684532166Z",
   "entries": [
     {
       "id": "airplay",
       "name": "AirPlay",
       "summary": "Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "repository": "skrashevich/quasar-bridge-plugins",
       "repository_id": 1514731663,
       "owner_id": 15078499,
-      "release_id": 500460730,
-      "tag": "airplay-v1.1.0",
-      "manifest_sha256": "9d8fc6ca3ba0975f00173897a4eb2e979583bb6da89df9e6b2fdc6a55a7d2f65",
+      "release_id": 500490713,
+      "tag": "airplay-v1.2.0",
+      "manifest_sha256": "27165df3f95763436df89acbea205930ba93a162b2ee0eeff3bc12f1390a16d2",
       "targets": [
         "linux-arm64",
         "linux-armv7"
