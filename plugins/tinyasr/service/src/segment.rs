@@ -6,13 +6,30 @@ impl Models {
         &self.vad
     }
 
-    /// Decode a short, already endpointed command without file-mode trailing padding.
-    pub fn decode_command(&self, audio: &[f32], language: &str) -> Result<String, String> {
+    pub const COMMAND_LIMIT: usize = CAP as usize;
+
+    /// One encoder pass for a bounded utterance with a known endpoint.
+    pub fn decode_command(
+        &self,
+        mut audio: Vec<f32>,
+        language: &str,
+        short: bool,
+    ) -> Result<String, String> {
         let lang = self.one_lang(language)?;
+        let beam = if short {
+            // Single words need more search and no trailing silence.
+            crate::DEFAULT_BEAM
+        } else {
+            // Preserve the file decoder's final frame alignment and right context.
+            let frame = FR as usize;
+            audio.resize(
+                audio.len().div_ceil(frame) * frame + crate::session::TAIL,
+                0.0,
+            );
+            1
+        };
         Ok(self.with_threads(|| {
-            // A one-word request has little context to disambiguate the
-            // best greedy token. Use TinyASR's default beam for these only.
-            let tokens = self.asr.full(audio, lang, crate::DEFAULT_BEAM, false, None);
+            let tokens = self.asr.full(&audio, lang, beam, false, None);
             words(&self.asr.pieces, &tokens, 0.0)
                 .into_iter()
                 .map(|word| show_quotes(word.w, &self.asr.langs[lang]))

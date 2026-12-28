@@ -4,8 +4,13 @@ use std::{
     fs::File,
     io::{self, BufRead, Read, Write},
     path::PathBuf,
+    sync::{
+        Arc,
+        mpsc::{self, Receiver, Sender, SyncSender},
+    },
+    time::{Duration, Instant},
 };
-use tinyasr::{Models, SAMPLE_RATE, Transcription, Vad, VadState};
+use tinyasr::{Models, SAMPLE_RATE, Transcription, VadState};
 
 const BLOCK: usize = 512;
 const RATE: usize = SAMPLE_RATE as usize;
@@ -15,16 +20,50 @@ const SHORT_LEAD: usize = RATE / 2;
 const SHORT_TAIL: usize = RATE * 80 / 1000;
 const LONG_TAIL: usize = RATE * 160 / 1000;
 
+const PREVIEW_PAUSE: usize = RATE * 320 / 1000;
+const PREVIEW_LIMIT: usize = 6 * RATE;
+type Transcript = Result<String, String>;
+
+struct Job {
+    audio: Vec<f32>,
+    language: String,
+    short: bool,
+    reply: Sender<Transcript>,
+}
+
+struct Engine {
+    models: Arc<Models>,
+    jobs: SyncSender<Job>,
+}
+
+impl Engine {
+    fn new(models: Models) -> io::Result<Self> {
+        let models = Arc::new(models);
+        let decoder = Arc::clone(&models);
+        // One worker, no backlog of speculative work when a speaker resumes.
+        let (jobs, rx) = mpsc::sync_channel::<Job>(0);
+        std::thread::Builder::new().spawn(move || {
+            while let Ok(job) = rx.recv() {
+                let text = decoder.decode_command(job.audio, &job.language, job.short);
+                let _ = job.reply.send(text);
+            }
+        })?;
+        Ok(Self { models, jobs })
+    }
+}
+
 struct Utterance {
     id: String,
     language: String,
     samples: Vec<f32>,
     state: VadState,
     checked: usize,
+    last_voice: Option<Instant>,
+    pending: Option<Receiver<Transcript>>,
     voiced: Vec<usize>, // sample offsets of speech blocks
 }
 impl Utterance {
-    fn push(&mut self, vad: &Vad, data: &[u8]) -> bool {
+    fn push(&mut self, engine: &Engine, data: &[u8]) -> bool {
         self.samples.extend(
             data.chunks_exact(2)
                 .map(|s| i16::from_le_bytes([s[0], s[1]]) as f32 / 32768.0),
@@ -32,19 +71,55 @@ impl Utterance {
         while self.checked + BLOCK <= self.samples.len() {
             let pos = self.checked;
             self.checked += BLOCK;
-            if vad.chunk(&mut self.state, &self.samples[pos..self.checked]) > 0.45 {
-                self.voiced.push(pos);
-            }
-            if let Some(&last) = self.voiced.last()
-                && self.checked - (last + BLOCK) >= PAUSE
-            {
-                if self.voiced.len() >= 4 {
-                    return true;
-                }
-                self.voiced.clear();
+            let speech = engine
+                .models
+                .detector()
+                .chunk(&mut self.state, &self.samples[pos..self.checked])
+                > 0.45;
+            if self.observe(speech) {
+                return true;
             }
         }
+        self.preview(&engine.jobs);
         false
+    }
+
+    fn observe(&mut self, speech: bool) -> bool {
+        if speech {
+            self.pending = None;
+            self.last_voice = Some(Instant::now());
+            self.voiced.push(self.checked - BLOCK);
+        }
+        if let Some(&last) = self.voiced.last()
+            && self.checked - (last + BLOCK) >= PAUSE
+        {
+            if self.voiced.len() >= 4 {
+                return true;
+            }
+            self.voiced.clear();
+        }
+        false
+    }
+
+    fn preview(&mut self, jobs: &SyncSender<Job>) {
+        // Never stall incoming PCM. For uploads and buffered audio wait for
+        // real silence too, so a burst of frames doesn't start wasted work.
+        if self.pending.is_some()
+            || self.voiced.len() < 4
+            || self.checked - (self.voiced.last().unwrap() + BLOCK) < PREVIEW_PAUSE
+            || !self
+                .last_voice
+                .is_some_and(|t| t.elapsed() >= Duration::from_millis(200))
+        {
+            return;
+        }
+        let (start, end, short) = self.segment().unwrap();
+        if end - start <= PREVIEW_LIMIT {
+            let (job, rx) = self.job(start, end, short);
+            if jobs.try_send(job).is_ok() {
+                self.pending = Some(rx);
+            }
+        }
     }
 
     fn segment(&self) -> Option<(usize, usize, bool)> {
@@ -62,19 +137,39 @@ impl Utterance {
         ))
     }
 
-    fn finish(self, models: &Models) -> Result<String, String> {
+    fn job(&self, start: usize, end: usize, short: bool) -> (Job, Receiver<Transcript>) {
+        let mut audio = vec![0.0; if short { SHORT_LEAD } else { 0 }];
+        audio.extend_from_slice(&self.samples[start..end]);
+        let (reply, rx) = mpsc::channel();
+        (
+            Job {
+                audio,
+                language: self.language.clone(),
+                short,
+                reply,
+            },
+            rx,
+        )
+    }
+
+    fn finish(self, engine: &Engine) -> Transcript {
         let Some((start, end, short)) = self.segment() else {
             return Ok(String::new());
         };
-        let audio = &self.samples[start..end];
-        if short {
-            // File mode appends 800 ms of zeros, which can suppress a single
-            // word. Give the encoder quiet left context instead, without
-            // delaying the endpoint or replaying the command.
-            let mut padded = vec![0.0; SHORT_LEAD];
-            padded.extend_from_slice(audio);
-            return models.decode_command(&padded, &self.language);
+        if end - start <= Models::COMMAND_LIMIT {
+            // Both tails fit inside PREVIEW_PAUSE. Until a new speech block
+            // invalidates the receiver, the cropped audio is identical.
+            let rx = if let Some(rx) = self.pending {
+                rx
+            } else {
+                let (job, rx) = self.job(start, end, short);
+                engine.jobs.send(job).map_err(|_| "decoder stopped")?;
+                rx
+            };
+            return rx.recv().map_err(|_| "decoder stopped")?;
         }
+        let audio = &self.samples[start..end];
+        let models = &engine.models;
         let t = Transcription::from_detected(models, &self.language, audio, start, &self.voiced)?;
         Ok(t.flatten()
             .map(|word| word.text)
@@ -113,13 +208,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let path = root.join("models/silero_vad.onnx");
                     let mut models = Models::load_file(root.join("models/en-ru-uk.tzf"), path)?;
                     models.set_threads(3);
-                    engine = Some(models);
+                    engine = Some(Engine::new(models)?);
                 }
                 active = Some(Utterance {
                     id: req["session_id"].as_str().ok_or("session")?.to_owned(),
                     language: language.to_owned(),
                     samples: vec![],
                     state: VadState::new(),
+                    last_voice: None,
+                    pending: None,
                     checked: 0,
                     voiced: Vec::new(),
                 });
@@ -137,7 +234,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                     let mut buf = [0u8; 3200];
                     pipe.as_mut().ok_or("pipe")?.read_exact(&mut buf[..n])?;
-                    finish = utterance.push(engine.as_ref().unwrap().detector(), &buf[..n]);
+                    finish = utterance.push(engine.as_ref().unwrap(), &buf[..n]);
                 } else {
                     finish = true
                 }
@@ -169,6 +266,8 @@ mod tests {
             language: "ru".into(),
             samples: vec![0.0; length],
             state: VadState::new(),
+            last_voice: None,
+            pending: None,
             checked: length,
             voiced: blocks.iter().map(|b| b * BLOCK).collect(),
         }
@@ -202,5 +301,64 @@ mod tests {
             long.segment(),
             Some((10 * BLOCK - PRE_ROLL, 32 * BLOCK + LONG_TAIL, false))
         );
+    }
+
+    fn paused() -> Utterance {
+        let mut u = utterance(&[0, 1, 2, 3], 4 * BLOCK + PREVIEW_PAUSE);
+        u.last_voice = Some(Instant::now() - Duration::from_millis(320));
+        u
+    }
+
+    #[test]
+    fn early_decode_waits_for_confirmation_and_reuses_the_same_crop() {
+        let (tx, rx) = mpsc::sync_channel(2);
+        let mut u = paused();
+        u.preview(&tx);
+        let job = rx.try_recv().unwrap();
+        assert_eq!(job.audio.len(), SHORT_LEAD + 4 * BLOCK + SHORT_TAIL);
+        job.reply.send(Ok("привет".into())).unwrap();
+        for quiet in 11..=22 {
+            u.checked += BLOCK;
+            u.samples.resize(u.checked, 0.0);
+            assert_eq!(u.observe(false), quiet == 22);
+            u.preview(&tx);
+        }
+        assert!(rx.try_recv().is_err());
+        assert_eq!(u.pending.unwrap().recv().unwrap().unwrap(), "привет");
+    }
+
+    #[test]
+    fn resumed_speech_and_cancel_discard_old_replies() {
+        let (tx, rx) = mpsc::sync_channel(1);
+        let mut u = paused();
+        u.preview(&tx);
+        let first = rx.try_recv().unwrap();
+        u.checked += BLOCK;
+        assert!(!u.observe(true));
+        assert!(first.reply.send(Ok("включи свет".into())).is_err());
+        assert!(u.pending.is_none());
+        u.checked += PREVIEW_PAUSE;
+        u.samples.resize(u.checked, 0.0);
+        u.last_voice = Some(Instant::now() - Duration::from_millis(320));
+        u.preview(&tx);
+        let next = rx.try_recv().unwrap();
+        assert!(next.audio.len() > first.audio.len());
+        drop(u);
+        assert!(next.reply.send(Ok("отменено".into())).is_err());
+    }
+
+    #[test]
+    fn preview_skips_bursts_busy_worker_and_long_recordings() {
+        let (tx, _rx) = mpsc::sync_channel(0);
+        let mut u = paused();
+        u.preview(&tx);
+        assert!(u.pending.is_none());
+        let (tx, rx) = mpsc::sync_channel(1);
+        u.last_voice = Some(Instant::now());
+        u.preview(&tx);
+        let mut long = utterance(&[0, 1, 2, 200], 211 * BLOCK);
+        long.last_voice = paused().last_voice;
+        long.preview(&tx);
+        assert!(rx.try_recv().is_err());
     }
 }
