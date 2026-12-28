@@ -1,6 +1,6 @@
 # Каталог сообщества
 
-[Единый каталог](https://github.com/skrashevich/quasar-bridge-plugins/tree/plugin-catalog) подключён к веб-панели по умолчанию. Он объединяет плагины проекта и одобренные заявки сообщества. Установить плагин [по ссылке на GitHub или из файлов](https://github.com/skrashevich/quasar-bridge/blob/d3c75cdcf3bc18062843b2575255f042df51d777/docs/plugins.md#установка-из-github) можно сразу. Для этого ничего подавать в каталог не нужно.
+[Единый каталог](https://github.com/skrashevich/quasar-bridge-plugins/tree/plugin-catalog) подключён к веб-панели по умолчанию. Он объединяет плагины проекта и одобренные заявки сообщества. Установить плагин [по ссылке на GitHub или из файлов](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md#установка-из-github) можно сразу. Для этого ничего подавать в каталог не нужно.
 
 ## Заявка на выпуск
 

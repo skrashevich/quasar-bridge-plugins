@@ -1,6 +1,6 @@
 # AirPlay для Quasar Bridge
 
-Это устанавливаемый отдельно приёмник на базе [station-airplay](https://github.com/skrashevich/station-airplay). Он поддерживает ARM64 и ARMv7. Сборка включает декодеры AAC и ALAC и PCM-проигрыватель для системной аудиобиблиотеки колонки. [Установка и управление в панели](https://github.com/skrashevich/quasar-bridge/blob/d3c75cdcf3bc18062843b2575255f042df51d777/docs/plugins.md#airplay).
+Это устанавливаемый отдельно приёмник на базе [station-airplay](https://github.com/skrashevich/station-airplay). Он поддерживает ARM64 и ARMv7. Сборка включает декодеры AAC и ALAC и PCM-проигрыватель для системной аудиобиблиотеки колонки. [Установка и управление в панели](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md#airplay).
 
 ## Настройки в веб-панели
 
@@ -33,7 +33,7 @@ python3 scripts/build-airplay-plugin.py --upx
 python3 ../quasar-bridge/scripts/build-speaker-package.py --arch arm64 --upx --airplay-package dist/airplay
 ```
 
-В такой архив установщик включает `airplay-migration/plugin.json` и один файл под выбранную архитектуру. Они остаются во временной распаковке. Установщик копирует приёмник в реестр только при миграции. Для обычных выпусков этот флаг не нужен. Для миграции через сеть Bridge запрашивает закреплённый выпуск плагина. Миграция из автономного архива создаёт [установку из файлов](https://github.com/skrashevich/quasar-bridge/blob/d3c75cdcf3bc18062843b2575255f042df51d777/docs/plugins.md#установка-из-файлов).
+В такой архив установщик включает `airplay-migration/plugin.json` и один файл под выбранную архитектуру. Они остаются во временной распаковке. Установщик копирует приёмник в реестр только при миграции. Для обычных выпусков этот флаг не нужен. Для миграции через сеть Bridge запрашивает закреплённый выпуск плагина. Миграция из автономного архива создаёт [установку из файлов](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md#установка-из-файлов).
 
 ## Время жизни
 

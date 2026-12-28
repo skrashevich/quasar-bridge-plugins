@@ -136,7 +136,7 @@ def readme(index, commit):
         "В веб-панели откройте **Расширения → Каталог**, выберите **Подробнее** и подтвердите установку. "
         "На колонку загружается только программа для её архитектуры.", "",
         "**Программы работают с правами Bridge.** Устанавливайте расширения только из источников, которым доверяете.", "",
-        f"[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/d3c75cdcf3bc18062843b2575255f042df51d777/docs/plugins.md) · [Предложить расширение]({root}/plugins/catalog/README.md) · "
+        f"[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение]({root}/plugins/catalog/README.md) · "
         "[Индекс JSON](catalog.json)", "",
     ]
     plugins, community, examples = [], [], []
