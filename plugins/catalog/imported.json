@@ -1,0 +1,30 @@
+{
+  "airplay-v1.1.0": {
+    "manifest_sha256": "9d8fc6ca3ba0975f00173897a4eb2e979583bb6da89df9e6b2fdc6a55a7d2f65",
+    "source": "01b3e868a0604f75c5048412108ebcc94c6d6c7d4bc7d6ca1b49d7283f72b279"
+  },
+  "bridge-hello-v1.0.0": {
+    "manifest_sha256": "da7c6139132bbbfab6f1dfec18c0d2281f853a5469616831222d7ca5c6463cd4",
+    "source": "ee4c3f2b4ea4a572a4fe39315925268a7b2d52d212f2dec6b2a5b5446710b01b"
+  },
+  "count-question-v1.0.0": {
+    "manifest_sha256": "d75691ea71aa872ba15aba5a9d8a84dec9bdd8031e00a4e9a174c783922802c0",
+    "source": "070ce36129d691979fe6a99df85977e73eca170fe02d1e4e5ce3183aabe7e32a"
+  },
+  "counter-v1.0.0": {
+    "manifest_sha256": "20688ba72e9b628aa44ad357d03b9f0698b94d4f84846afe1bdc11569abb25c7",
+    "source": "3507ca7c08ab25b60e8e51eedc5718350f2225c3aacec14caa829e760aaac0ba"
+  },
+  "shopping-list-v1.0.0": {
+    "manifest_sha256": "b8deda51ca62d5254c6304f329a9cc8a09ffbceaea0dedf993fc4ba01cade72c",
+    "source": "526158b817db55d6a6cd15e31f835af46637e9a5f91023beb6344df8359b6594"
+  },
+  "station-status-v1.0.0": {
+    "manifest_sha256": "d529cc16ab6c438bdcc1d2a2ddc09f5317205b3cfe1d09879259fc2bd20e98b9",
+    "source": "a2791b40d73273f1beb7182961f1e2e9fc95845fc391631cb6b038e798b38f17"
+  },
+  "stopwatch-v1.0.0": {
+    "manifest_sha256": "5a4a64376636236c7afe93d1433ca73f52ceca87d9405742cdb4182d818d52ca",
+    "source": "b8007154ae403cbe47870b0c6d75a5f0702241d6ce19dacab7f28f56863df825"
+  }
+}
