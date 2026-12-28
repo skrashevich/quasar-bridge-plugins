@@ -1,8 +1,8 @@
-// Package airplayrpc defines the line-delimited JSON protocol between Bridge
-// and the optional receiver. It has no dependency on the audio stack.
-package airplayrpc
+package main
 
 type Config struct {
+	Delay           string   `json:"delay_ms,omitempty"`
+	Volume          string   `json:"volume_db,omitempty"`
 	Disabled        bool     `json:"disabled"`
 	Name            string   `json:"name"`
 	Interface       string   `json:"interface"`

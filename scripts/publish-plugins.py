@@ -73,8 +73,7 @@ def source_digest(example):
              and not p.name.endswith("_test.go") and (p.suffix in (".go", ".sh", ".json", ".patch", ".py")
              or "resources" in p.parts)]
     if example == "airplay":
-        files.extend([ROOT / "go.mod", ROOT / "go.sum", ROOT / "scripts/build-airplay-plugin.py",
-                      *sorted((ROOT / "airplayrpc").glob("*.go"))])
+        files.extend([ROOT / "go.mod", ROOT / "go.sum", ROOT / "scripts/build-airplay-plugin.py"])
     return hashlib.sha256("".join(f"{p.relative_to(ROOT)} {sha(p)}\\n" for p in sorted(files)).encode()).hexdigest()
 
 

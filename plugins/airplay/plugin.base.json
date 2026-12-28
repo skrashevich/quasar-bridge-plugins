@@ -4,7 +4,7 @@
   "id": "airplay",
   "service": "stdio",
   "name": "AirPlay",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "summary": "Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения.",
   "install_instructions": "Подключите колонку и устройство отправителя к одной локальной сети. Для обнаружения колонки нужен mDNS.\nВключите гибридный режим Bridge. После установки откройте раздел «AirPlay» или скажите «Алиса, включи эйрплей». Затем выберите колонку на телефоне или компьютере.",
   "license": "Apache-2.0",
@@ -15,6 +15,14 @@
       "224.0.0.251",
       "local"
     ]
+  },
+  "settings": {
+    "name": {"type": "string", "label": "Имя приёмника", "default": ""},
+    "interface": {"type": "string", "label": "Сетевой интерфейс", "default": ""},
+    "listen_address": {"type": "string", "label": "Адрес и порт приёмника", "default": ""},
+    "device": {"type": "string", "label": "Аудиоустройство ALSA", "default": ""},
+    "delay_ms": {"type": "string", "label": "Задержка звука, мс (0–5000)", "default": ""},
+    "volume_db": {"type": "string", "label": "Начальная громкость, дБ (от −144 до 0)", "default": ""}
   },
   "actions": {
     "start": {

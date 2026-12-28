@@ -14,7 +14,6 @@ import (
 	"syscall"
 	"time"
 
-	rpc "github.com/skrashevich/quasar-bridge-plugins/airplayrpc"
 	airplay "github.com/skrashevich/station-airplay"
 )
 
@@ -39,16 +38,24 @@ func serve(ctx context.Context, in io.Reader, out io.Writer) error {
 	}()
 	scanner := bufio.NewScanner(in)
 	for scanner.Scan() {
-		var req rpc.Request
+		var req Request
 		if err := json.Unmarshal(scanner.Bytes(), &req, json.RejectUnknownMembers(true)); err != nil {
 			return err
 		}
 		var err error
+		if req.Method == "migrate" && r == nil && req.Config != nil {
+			return migrate(*req.Config, out)
+		}
 		if r == nil {
 			if req.Method != "start" || req.Config == nil {
 				return errors.New("expected start with configuration")
 			}
-			c := req.Config
+			c, err := receiverConfig(*req.Config)
+			if err != nil {
+				data, _ := json.Marshal(Response{Status: Status{State: StateStopped}, Error: err.Error()})
+				_, err = out.Write(append(data, '\n'))
+				return err
+			}
 			cfg := airplay.Config{Name: c.Name, Interface: c.Interface, ListenAddress: c.ListenAddress, DataDir: c.DataDir, Aplay: c.Aplay, Device: c.Device, InitialVolumeDB: c.InitialVolumeDB}
 			if c.OutputDelayMS != nil {
 				cfg.OutputDelay = new(time.Duration(*c.OutputDelayMS) * time.Millisecond)
@@ -88,7 +95,7 @@ func serve(ctx context.Context, in io.Reader, out io.Writer) error {
 		}
 		cancel()
 		st := r.Status()
-		res := rpc.Response{Status: rpc.Status{State: rpc.State(st.State), Name: st.Name, Address: st.Address, Error: st.Error, Connected: st.Connected, Playing: st.Playing, VolumeDB: st.VolumeDB}}
+		res := Response{Status: Status{State: State(st.State), Name: st.Name, Address: st.Address, Error: st.Error, Connected: st.Connected, Playing: st.Playing, VolumeDB: st.VolumeDB}}
 		if err != nil {
 			res.Error = err.Error()
 		} else {
