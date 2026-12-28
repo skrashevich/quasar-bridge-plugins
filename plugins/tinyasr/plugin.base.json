@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "protocol": 1,
+  "id": "tinyasr",
+  "name": "TinyASR",
+  "version": "1.0.0",
+  "summary": "Распознаёт русскую, английскую и украинскую речь на колонке. Модель и детектор конца фразы входят в пакет.",
+  "install_instructions": "Нужна 64-битная ARM-колонка и версия Bridge с поддержкой STT. Разрешите распознавание речи и автозапуск. Сначала проверьте распознавание на образце, затем выберите режим для голосовых запросов. По умолчанию распознавание Алисы не меняется. В локальном режиме без сети для озвучивания нужен отдельный поставщик синтеза речи.",
+  "license": "GPL-3.0-or-later",
+  "data_version": 1,
+  "service": "stdio",
+  "autostart": true,
+  "providers": ["stt"],
+  "stt": {
+    "format": "s16le",
+    "channels": 1,
+    "sample_rate": 16000,
+    "languages": ["ru", "en", "uk"],
+    "streaming": true,
+    "endpoint_detection": true
+  },
+  "uses": {"network": [], "storage": false},
+  "actions": {
+    "start": {"title": "Запустить службу", "example": "Запусти распознавание", "effect": "write"},
+    "status": {"title": "Проверить состояние", "example": "Статус распознавания", "effect": "read"},
+    "stop": {"title": "Остановить службу", "example": "Останови распознавание", "effect": "write"}
+  }
+}

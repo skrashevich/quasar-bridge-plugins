@@ -52,6 +52,8 @@ jobs:
           echo "402162aad30af47e60dbd767fb2e64ca394ace9727ba1f40283641f1d1b91657  $archive" | sha256sum --check --strict
           tar -xJf "$archive" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/upx-5.2.1-amd64_linux" >> "$GITHUB_PATH"
+      - name: Install Rust target for TinyASR
+        run: rustup target add aarch64-unknown-linux-musl
       - name: Check build dependencies
         run: |
           command -v gh

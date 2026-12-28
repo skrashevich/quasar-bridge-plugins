@@ -48,7 +48,7 @@ def package(target, profile, plugin, root):
             tree.update(data)
             tar.addfile(info, io.BytesIO(data))
     blob = dest.read_bytes()
-    if len(blob) > 16 << 20 or size > 64 << 20 or len(files) > 512:
+    if len(blob) > 64 << 20 or size > 64 << 20 or len(files) > 512:
         raise ValueError("Package limits exceeded")
     result = dict(profile, file=name, size=len(blob), sha256=hashlib.sha256(blob).hexdigest(),
                   format="tar.gz", entrypoint=entry, unpacked_size=size)

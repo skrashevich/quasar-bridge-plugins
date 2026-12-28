@@ -1,0 +1,6 @@
+Quasar Bridge TinyASR service adapter, GPL-3.0-or-later.
+TinyASR engine and models, GPL-3.0-or-later
+https://github.com/dkaraush/tinyasr/tree/39021c5372df3d311c9968583c60331e03ab097b
+https://huggingface.co/TelegramMessenger/TinyASR
+Silero VAD by Silero Team, MIT, https://github.com/snakers4/silero-vad
+The matching source archive includes Rust dependencies and their licenses.

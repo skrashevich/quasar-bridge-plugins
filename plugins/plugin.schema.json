@@ -3,6 +3,11 @@
   "title":"Quasar Bridge plugin manifest v1",
   "type":"object","additionalProperties":false,
   "required":["schema","id","name","version","summary","license","protocol","data_version","uses","actions","artifacts"],
+  "allOf":[{
+    "if":{"required":["providers"],"properties":{"providers":{"contains":{"const":"stt"}}}},
+    "then":{"required":["stt"]},
+    "else":{"properties":{"stt":false}}
+  }],
   "if":{"required":["service"]},
   "then":{"properties":{"actions":{"required":["start","status","stop"],
     "properties":{"start":{"properties":{"effect":{"const":"write"}}},"status":{"properties":{"effect":{"const":"read"}}},"stop":{"properties":{"effect":{"const":"write"}}}}}}},
@@ -19,7 +24,21 @@
     "context":{"type":"boolean"},
     "playback":{"type":"boolean"},
     "events":{"type":"array","uniqueItems":true,"items":{"enum":["listening.started","listening.finished","speech.started","speech.finished","media.changed"]}},
-    "providers":{"type":"array","uniqueItems":true,"items":{"enum":["llm","memory","tts"]}},
+    "providers":{"type":"array","uniqueItems":true,"items":{"enum":["llm","memory","tts","stt"]}},
+    "stt":{
+      "type":"object","additionalProperties":false,
+      "required":["languages","format","sample_rate","channels"],
+      "properties":{
+        "languages":{"type":"array","minItems":1,"maxItems":128,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$"}},
+        "format":{"const":"s16le"},"sample_rate":{"const":16000},"channels":{"const":1},
+        "streaming":{"type":"boolean"},"partial_results":{"type":"boolean"},"endpoint_detection":{"type":"boolean"}
+      },
+      "if":{"anyOf":[
+        {"required":["partial_results"],"properties":{"partial_results":{"const":true}}},
+        {"required":["endpoint_detection"],"properties":{"endpoint_detection":{"const":true}}}
+      ]},
+      "then":{"required":["streaming"],"properties":{"streaming":{"const":true}}}
+    },
     "panel":{"$ref":"#/$defs/panel"},
     "aliases":{"type":"object","maxProperties":8,"propertyNames":{"type":"string","maxLength":40,"pattern":"^\\S+$"},
       "additionalProperties":{"type":"array","uniqueItems":true,"minItems":1,"maxItems":12,"items":{"$ref":"#/$defs/label"}}},
@@ -132,7 +151,7 @@
       "if":{"required":["format"]},
       "then":{"required":["storage","entrypoint","unpacked_size"],
         "if":{"properties":{"storage":{"const":"unpacked"}}},"then":{"required":["tree_sha256"]},"else":{"properties":{"tree_sha256":false}}},
-      "else":{"maxProperties":3},
+      "else":{"maxProperties":3,"properties":{"size":{"maximum":16777216}}},
       "properties":{
         "format":{"const":"tar.gz"},
         "storage":{"enum":["compressed","unpacked"]},
@@ -143,7 +162,7 @@
         "gstreamer":{"enum":["any","elf32","elf64"]},
         "tree_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
         "file":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"},
-        "size":{"type":"integer","minimum":1,"maximum":16777216},
+        "size":{"type":"integer","minimum":1,"maximum":67108864},
         "sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"}
       }
     }

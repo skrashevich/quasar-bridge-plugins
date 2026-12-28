@@ -46,7 +46,10 @@ def build():
     for plugin, directory in OFFICIAL.items():
         print(f"Building {plugin}", flush=True)
         dst = DIST / plugin
-        if plugin == "airplay":
+        if plugin == "tinyasr":
+            src = ROOT / "plugins" / directory
+            run("python3", src / "build.py", dst)
+        elif plugin == "airplay":
             run("python3", "scripts/build-airplay-plugin.py", "--upx", "--output", dst)
             run("python3", "scripts/build-source-package.py")
             for name in ("quasar-bridge-source.tar.gz", "quasar-bridge-source.tar.gz.sha256"):
@@ -85,6 +88,10 @@ def source_digest(plugin, tag):
     files = [p for p in src.rglob("*") if p.is_file() and "dist" not in p.parts
              and not p.name.endswith("_test.go") and (p.suffix in (".go", ".sh", ".json", ".patch", ".py")
              or "resources" in p.parts)]
+    if plugin == "tinyasr":
+        files.extend([ROOT / "plugins/template/go/bundle.py", src / "inputs.sha256",
+                      src / "service/Cargo.toml", src / "service/Cargo.lock",
+                      *sorted((src / "service/src").rglob("*.rs"))])
     if plugin == "airplay":
         files.extend([ROOT / "go.mod", ROOT / "go.sum", ROOT / "scripts/build-airplay-plugin.py"])
     return hashlib.sha256("".join(f"{stamp_path(p)} {sha(p)}\\n" for p in sorted(files)).encode()).hexdigest()

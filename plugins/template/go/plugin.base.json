@@ -3,7 +3,7 @@
   "protocol": 1,
   "id": "count-question",
   "name": "Длина фразы",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "summary": "Считает слова или символы во всей голосовой команде вместе с префиксом.",
   "license": "Apache-2.0",
   "data_version": 1,

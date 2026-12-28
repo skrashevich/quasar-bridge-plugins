@@ -10,6 +10,15 @@ root=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 copy_plugin() {
     case "$1" in
         sh|go) src="$root/template/$1" ;;
+        tinyasr)
+            mkdir -p "$2/service/src"
+            cp "$root/tinyasr/service"/Cargo.* "$2/service/"
+            cp "$root/tinyasr/service/src/main.rs" "$2/service/src/"
+            for file in build.py inputs.sha256 plugin.base.json LICENSE NOTICE README.md; do
+                cp "$root/tinyasr/$file" "$2/"
+            done
+            cp "$root/template/go/bundle.py" "$2/"
+            return ;;
         yt-music|soundcloud) src="$root/$1" ;;
         counter|station-status|shopping-list|stopwatch) src="$root/examples/$1" ;;
         *) echo "unknown plugin: $1" >&2; exit 1 ;;
