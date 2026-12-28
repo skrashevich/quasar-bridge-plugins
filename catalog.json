@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "sequence": 1798440877617,
+  "expires": "2027-01-11T06:54:37.617302824Z",
+  "entries": [
+    {
+      "id": "airplay",
+      "name": "AirPlay",
+      "summary": "Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения.",
+      "version": "1.1.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500460730,
+      "tag": "airplay-v1.1.0",
+      "manifest_sha256": "9d8fc6ca3ba0975f00173897a4eb2e979583bb6da89df9e6b2fdc6a55a7d2f65",
+      "targets": [
+        "linux-arm64",
+        "linux-armv7"
+      ]
+    },
+    {
+      "id": "bridge-hello",
+      "name": "Приветствие",
+      "summary": "Здоровается и прощается без сети. Встроенный пример на sh.",
+      "version": "1.0.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500460699,
+      "tag": "bridge-hello-v1.0.0",
+      "manifest_sha256": "da7c6139132bbbfab6f1dfec18c0d2281f853a5469616831222d7ca5c6463cd4",
+      "targets": [
+        "linux-sh"
+      ]
+    },
+    {
+      "id": "count-question",
+      "name": "Длина фразы",
+      "summary": "Считает слова или символы во всей голосовой команде вместе с префиксом.",
+      "version": "1.0.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500460569,
+      "tag": "count-question-v1.0.0",
+      "manifest_sha256": "d75691ea71aa872ba15aba5a9d8a84dec9bdd8031e00a4e9a174c783922802c0",
+      "targets": [
+        "linux-amd64",
+        "linux-arm64",
+        "linux-armv7"
+      ]
+    },
+    {
+      "id": "counter",
+      "name": "Счётчик",
+      "summary": "Считает подходы, круги или чашки кофе. Значение сохраняется между вызовами. Требуются sh и mv.",
+      "version": "1.0.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500460436,
+      "tag": "counter-v1.0.0",
+      "manifest_sha256": "20688ba72e9b628aa44ad357d03b9f0698b94d4f84846afe1bdc11569abb25c7",
+      "targets": [
+        "linux-sh"
+      ]
+    },
+    {
+      "id": "shopping-list",
+      "name": "Список покупок",
+      "summary": "Запоминает до 50 покупок на устройстве с Bridge. Можно добавлять и вычёркивать по одному названию или прочитать весь список.",
+      "version": "1.0.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500460429,
+      "tag": "shopping-list-v1.0.0",
+      "manifest_sha256": "b8deda51ca62d5254c6304f329a9cc8a09ffbceaea0dedf993fc4ba01cade72c",
+      "targets": [
+        "linux-amd64",
+        "linux-arm64",
+        "linux-armv7"
+      ]
+    },
+    {
+      "id": "soundcloud",
+      "name": "SoundCloud",
+      "summary": "Поиск треков, исполнителей, альбомов и плейлистов SoundCloud. Очередь и управление плеером колонки. Личная библиотека доступна после входа.",
+      "version": "1.1.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500469289,
+      "tag": "soundcloud-v1.1.0",
+      "manifest_sha256": "dfac10c038860254c9f8ad90a0521cbf8376c332f67ecbbed48936cdde1949ec",
+      "targets": [
+        "linux-amd64",
+        "linux-arm64",
+        "linux-armv7"
+      ]
+    },
+    {
+      "id": "station-status",
+      "name": "Состояние колонки",
+      "summary": "Проверяет свободное место, доступную память и время работы на устройстве с Bridge. Нужны sh, df, awk и Linux с /proc.",
+      "version": "1.0.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500460215,
+      "tag": "station-status-v1.0.0",
+      "manifest_sha256": "d529cc16ab6c438bdcc1d2a2ddc09f5317205b3cfe1d09879259fc2bd20e98b9",
+      "targets": [
+        "linux-sh"
+      ]
+    },
+    {
+      "id": "stopwatch",
+      "name": "Секундомер",
+      "summary": "Засекает время и считает круги. Работает до остановки или перезапуска Bridge.",
+      "version": "1.0.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500460214,
+      "tag": "stopwatch-v1.0.0",
+      "manifest_sha256": "5a4a64376636236c7afe93d1433ca73f52ceca87d9405742cdb4182d818d52ca",
+      "targets": [
+        "linux-sh"
+      ]
+    },
+    {
+      "id": "yt-music",
+      "name": "YouTube Music",
+      "summary": "Поиск, очередь и управление YouTube Music. В комплект для Станции 2 входит плеер ytm-alice 0.7.8.",
+      "version": "1.1.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 500469051,
+      "tag": "yt-music-v1.1.0",
+      "manifest_sha256": "b3ecf3931c33933f7efbbeee504894f2b0599ae53ea25328d65a5a68aa1cc05a",
+      "targets": [
+        "linux-arm64@yandexstation_2"
+      ]
+    }
+  ],
+  "revocations": []
+}
