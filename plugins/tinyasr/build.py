@@ -39,6 +39,9 @@ def build(output):
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(fetch, (HERE / "inputs.sha256").read_text().splitlines()))
     shutil.copytree(HERE / "service", "service", ignore=shutil.ignore_patterns("target"))
+    # Expose the pre-segmented paths only after verifying the pinned engine.
+    with Path("src/file.rs").open("a") as engine:
+        engine.write('\ninclude!("../service/src/segment.rs");\n')
     for name in ("LICENSE", "NOTICE"):
         shutil.copyfile(HERE / name, name)
     Path(".cargo").mkdir()
@@ -47,6 +50,7 @@ linker = "rust-lld"
 rustflags = ["-C","target-cpu=cortex-a53","-C","strip=symbols"]
 ''')
     args = ["--locked", "--manifest-path", "service/Cargo.toml"]
+    subprocess.run(["cargo", "test", *args], check=True)
     subprocess.run(["cargo", "build", "--release", "--target", TARGET, *args], check=True)
     with open("vendor.toml", "w") as config:
         subprocess.run(["cargo", "vendor", *args], stdout=config, check=True)

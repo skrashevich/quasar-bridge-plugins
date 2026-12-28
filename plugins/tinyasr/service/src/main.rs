@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use serde_json::{Value, json};
 use std::{
-    fs::{self, File},
+    fs::File,
     io::{self, BufRead, Read, Write},
     path::PathBuf,
 };
-use tinyasr::{Models, Transcription, Vad, VadState};
+use tinyasr::{Models, SAMPLE_RATE, Transcription, Vad, VadState};
+
+const BLOCK: usize = 512;
+const RATE: usize = SAMPLE_RATE as usize;
+const PAUSE: usize = RATE * 700 / 1000;
+const PRE_ROLL: usize = RATE / 4;
+const SHORT_LEAD: usize = RATE / 2;
+const SHORT_TAIL: usize = RATE * 80 / 1000;
+const LONG_TAIL: usize = RATE * 160 / 1000;
 
 struct Utterance {
     id: String,
@@ -13,9 +21,7 @@ struct Utterance {
     samples: Vec<f32>,
     state: VadState,
     checked: usize,
-    first: Option<usize>,
-    last: usize,
-    voiced: usize,
+    voiced: Vec<usize>, // sample offsets of speech blocks
 }
 impl Utterance {
     fn push(&mut self, vad: &Vad, data: &[u8]) -> bool {
@@ -23,43 +29,60 @@ impl Utterance {
             data.chunks_exact(2)
                 .map(|s| i16::from_le_bytes([s[0], s[1]]) as f32 / 32768.0),
         );
-        while self.checked + 512 <= self.samples.len() {
+        while self.checked + BLOCK <= self.samples.len() {
             let pos = self.checked;
-            self.checked += 512;
+            self.checked += BLOCK;
             if vad.chunk(&mut self.state, &self.samples[pos..self.checked]) > 0.45 {
-                self.first.get_or_insert(pos);
-                self.last = self.checked;
-                self.voiced += 1;
+                self.voiced.push(pos);
             }
-            if self.checked - self.last >= 11200 {
-                if self.voiced >= 4 {
+            if let Some(&last) = self.voiced.last()
+                && self.checked - (last + BLOCK) >= PAUSE
+            {
+                if self.voiced.len() >= 4 {
                     return true;
                 }
-                self.first = None;
-                self.voiced = 0;
+                self.voiced.clear();
             }
         }
         false
     }
 
-    fn finish(self, models: &Models) -> String {
-        let Some(start) = self.first else {
-            return String::new();
-        };
-        if self.voiced < 3 {
-            return String::new();
+    fn segment(&self) -> Option<(usize, usize, bool)> {
+        if self.voiced.len() < 3 {
+            return None;
         }
-        let mut t = Transcription::new(models, &self.language, 1).unwrap();
-        t.push(
-            &self.samples[start.saturating_sub(4000)..(self.last + 2560).min(self.samples.len())],
-        );
-        t.finish();
-        t.flatten()
+        let first = self.voiced[0];
+        let last = self.voiced.last()? + BLOCK;
+        let short = last - first <= PAUSE;
+        let tail = if short { SHORT_TAIL } else { LONG_TAIL };
+        Some((
+            first.saturating_sub(PRE_ROLL),
+            (last + tail).min(self.samples.len()),
+            short,
+        ))
+    }
+
+    fn finish(self, models: &Models) -> Result<String, String> {
+        let Some((start, end, short)) = self.segment() else {
+            return Ok(String::new());
+        };
+        let audio = &self.samples[start..end];
+        if short {
+            // File mode appends 800 ms of zeros, which can suppress a single
+            // word. Give the encoder quiet left context instead, without
+            // delaying the endpoint or replaying the command.
+            let mut padded = vec![0.0; SHORT_LEAD];
+            padded.extend_from_slice(audio);
+            return models.decode_command(&padded, &self.language);
+        }
+        let t = Transcription::from_detected(models, &self.language, audio, start, &self.voiced)?;
+        Ok(t.flatten()
             .map(|word| word.text)
             .collect::<Vec<_>>()
-            .join(" ")
+            .join(" "))
     }
 }
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let root = PathBuf::from(std::env::var("QUASAR_PLUGIN_ROOT")?);
     let mut pipe = std::env::var("QUASAR_PLUGIN_STT_FD")
@@ -88,10 +111,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 if engine.is_none() {
                     let path = root.join("models/silero_vad.onnx");
-                    let vad = Vad::from_onnx(&fs::read(&path)?)?;
                     let mut models = Models::load_file(root.join("models/en-ru-uk.tzf"), path)?;
                     models.set_threads(3);
-                    engine = Some((models, vad));
+                    engine = Some(models);
                 }
                 active = Some(Utterance {
                     id: req["session_id"].as_str().ok_or("session")?.to_owned(),
@@ -99,9 +121,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     samples: vec![],
                     state: VadState::new(),
                     checked: 0,
-                    first: None,
-                    last: 0,
-                    voiced: 0,
+                    voiced: Vec::new(),
                 });
             }
             "stt.push" | "stt.finish" => {
@@ -117,7 +137,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                     let mut buf = [0u8; 3200];
                     pipe.as_mut().ok_or("pipe")?.read_exact(&mut buf[..n])?;
-                    finish = utterance.push(&engine.as_ref().unwrap().1, &buf[..n]);
+                    finish = utterance.push(engine.as_ref().unwrap().detector(), &buf[..n]);
                 } else {
                     finish = true
                 }
@@ -127,7 +147,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             _ => res["error"] = json!("unknown method"),
         }
         if finish {
-            let text = active.take().unwrap().finish(&engine.as_ref().unwrap().0);
+            let text = active.take().unwrap().finish(engine.as_ref().unwrap())?;
             res["recognition"] = json!({"text":text,"final":true});
         }
         writeln!(out, "{res}")?;
@@ -137,4 +157,50 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn utterance(blocks: &[usize], length: usize) -> Utterance {
+        Utterance {
+            id: "test".into(),
+            language: "ru".into(),
+            samples: vec![0.0; length],
+            state: VadState::new(),
+            checked: length,
+            voiced: blocks.iter().map(|b| b * BLOCK).collect(),
+        }
+    }
+
+    #[test]
+    fn silence_and_isolated_clicks_have_no_segment() {
+        for blocks in [&[][..], &[0], &[0, 1]] {
+            assert_eq!(utterance(blocks, RATE).segment(), None);
+        }
+    }
+
+    #[test]
+    fn explicit_finish_clamps_both_edges() {
+        let length = 3 * BLOCK + 123;
+        assert_eq!(
+            utterance(&[0, 1, 2], length).segment(),
+            Some((0, length, true))
+        );
+    }
+
+    #[test]
+    fn duration_includes_internal_pauses() {
+        let short = utterance(&[10, 20, 30], 2 * RATE);
+        assert_eq!(
+            short.segment(),
+            Some((10 * BLOCK - PRE_ROLL, 31 * BLOCK + SHORT_TAIL, true))
+        );
+        let long = utterance(&[10, 20, 31], 2 * RATE);
+        assert_eq!(
+            long.segment(),
+            Some((10 * BLOCK - PRE_ROLL, 32 * BLOCK + LONG_TAIL, false))
+        );
+    }
 }
