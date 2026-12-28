@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "protocol": 1,
+  "id": "rubert",
+  "name": "RuBERT Tiny",
+  "version": "1.0.0",
+  "summary": "Локальная классификация русских фраз. Выбирает Алису, языковую модель, умный дом или разрешённую команду.",
+  "install_instructions": "Требуется Bridge с поддержкой classifier. Разрешите классификацию и автозапуск. В разделе «Маршрутизация» выберите «Плагин классификации» и проверьте несколько фраз. Для первого запуска оставьте резервную языковую модель.",
+  "license": "Apache-2.0",
+  "data_version": 1,
+  "service": "stdio",
+  "autostart": true,
+  "providers": [
+    "classifier"
+  ],
+  "uses": {
+    "network": [],
+    "storage": false
+  },
+  "actions": {
+    "start": {
+      "title": "Запустить классификатор",
+      "example": "Запусти классификатор",
+      "dialogue": "preserve",
+      "effect": "write"
+    },
+    "status": {
+      "title": "Проверить состояние",
+      "example": "Статус классификатора",
+      "dialogue": "preserve",
+      "effect": "read"
+    },
+    "stop": {
+      "title": "Остановить классификатор",
+      "example": "Останови классификатор",
+      "dialogue": "preserve",
+      "effect": "write"
+    }
+  }
+}

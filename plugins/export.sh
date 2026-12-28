@@ -19,7 +19,7 @@ copy_plugin() {
             done
             cp "$root/template/go/bundle.py" "$2/"
             return ;;
-        yt-music|soundcloud) src="$root/$1" ;;
+        yt-music|soundcloud|rubert) src="$root/$1" ;;
         counter|station-status|shopping-list|stopwatch) src="$root/examples/$1" ;;
         *) echo "unknown plugin: $1" >&2; exit 1 ;;
     esac

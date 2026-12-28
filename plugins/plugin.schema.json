@@ -24,7 +24,7 @@
     "context":{"type":"boolean"},
     "playback":{"type":"boolean"},
     "events":{"type":"array","uniqueItems":true,"items":{"enum":["listening.started","listening.finished","speech.started","speech.finished","media.changed"]}},
-    "providers":{"type":"array","uniqueItems":true,"items":{"enum":["llm","memory","tts","stt"]}},
+    "providers":{"type":"array","uniqueItems":true,"items":{"enum":["llm","memory","tts","stt","classifier"]}},
     "stt":{
       "type":"object","additionalProperties":false,
       "required":["languages","format","sample_rate","channels"],

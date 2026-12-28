@@ -1,0 +1,14 @@
+{
+  "linux-arm64": {
+    "storage": "compressed",
+    "min_memory": 50331648
+  },
+  "linux-armv7": {
+    "storage": "compressed",
+    "min_memory": 50331648
+  },
+  "linux-amd64": {
+    "storage": "compressed",
+    "min_memory": 50331648
+  }
+}

@@ -92,6 +92,9 @@ def source_digest(plugin, tag):
         files.extend([ROOT / "plugins/template/go/bundle.py", src / "inputs.sha256",
                       src / "service/Cargo.toml", src / "service/Cargo.lock",
                       *sorted((src / "service/src").rglob("*.rs"))])
+    if plugin == "rubert":
+        files.extend([ROOT / "plugins/template/go/bundle.py", ROOT / "plugins/template/go/build.sh",
+                      src / "LICENSE", src / "NOTICE"])
     if plugin == "airplay":
         files.extend([ROOT / "go.mod", ROOT / "go.sum", ROOT / "scripts/build-airplay-plugin.py"])
     return hashlib.sha256("".join(f"{stamp_path(p)} {sha(p)}\\n" for p in sorted(files)).encode()).hexdigest()
