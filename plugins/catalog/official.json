@@ -2,10 +2,10 @@
   "airplay": "airplay",
   "yt-music": "yt-music",
   "soundcloud": "soundcloud",
-  "shopping-list": "shopping-list",
-  "stopwatch": "stopwatch",
-  "count-question": "go",
-  "bridge-hello": "sh",
-  "counter": "counter",
-  "station-status": "station-status"
+  "shopping-list": "examples/shopping-list",
+  "stopwatch": "examples/stopwatch",
+  "count-question": "template/go",
+  "bridge-hello": "template/sh",
+  "counter": "examples/counter",
+  "station-status": "examples/station-status"
 }

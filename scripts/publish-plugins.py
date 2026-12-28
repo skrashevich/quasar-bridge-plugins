@@ -16,7 +16,12 @@ REPO = "skrashevich/quasar-bridge-plugins"
 BRANCH = "plugin-catalog"
 CATALOG = ROOT / "plugins/catalog"
 OFFICIAL = json.loads((CATALOG / "official.json").read_text())
-EXAMPLES = {"bridge-hello", "counter", "station-status", "count-question", "shopping-list", "stopwatch"}
+# These two releases included their old directory names in the source stamp.
+# Only the path used for hashing changes. Always hash the actual current files.
+LEGACY_SOURCE_ROOTS = {
+    "yt-music-v1.1.0": "plugins/examples/yt-music",
+    "soundcloud-v1.1.0": "plugins/examples/soundcloud",
+}
 DIST = ROOT / "dist/plugins"
 CHECKER = ROOT / "dist/catalog"
 
@@ -38,10 +43,10 @@ def build():
         raise ValueError("A community entry uses a first-party plugin ID")
     DIST.mkdir(parents=True)
     run("go", "build", "-o", CHECKER, ".", cwd=CATALOG)
-    for plugin, example in OFFICIAL.items():
+    for plugin, directory in OFFICIAL.items():
         print(f"Building {plugin}", flush=True)
         dst = DIST / plugin
-        if example == "airplay":
+        if plugin == "airplay":
             run("python3", "scripts/build-airplay-plugin.py", "--upx", "--output", dst)
             run("python3", "scripts/build-source-package.py")
             for name in ("quasar-bridge-source.tar.gz", "quasar-bridge-source.tar.gz.sha256"):
@@ -49,7 +54,7 @@ def build():
             src = ROOT
         else:
             src = ROOT / "dist" / ("src-" + plugin)
-            run("sh", "plugins/export.sh", example, src)
+            run("sh", "plugins/export.sh", Path(directory).name, src)
             dst.mkdir()
             ready = src
             if (src / "build.sh").exists():
@@ -65,16 +70,24 @@ def build():
         run(CHECKER, "--check", dst)
 
 
-def source_digest(example):
+def source_digest(plugin, tag):
     # Pin the packaged inputs, including helper patches and device profiles.
-    src = ROOT / "plugins" / ("airplay" if example == "airplay" else
-                              ("template/" if example in ("go", "sh") else "examples/") + example)
+    src = ROOT / "plugins" / OFFICIAL[plugin]
+    if not src.is_dir():
+        raise ValueError(f"Missing plugin source directory: {src}")
+    legacy = LEGACY_SOURCE_ROOTS.get(tag)
+
+    def stamp_path(path):
+        if legacy:
+            return Path(legacy) / path.relative_to(src)
+        return path.relative_to(ROOT)
+
     files = [p for p in src.rglob("*") if p.is_file() and "dist" not in p.parts
              and not p.name.endswith("_test.go") and (p.suffix in (".go", ".sh", ".json", ".patch", ".py")
              or "resources" in p.parts)]
-    if example == "airplay":
+    if plugin == "airplay":
         files.extend([ROOT / "go.mod", ROOT / "go.sum", ROOT / "scripts/build-airplay-plugin.py"])
-    return hashlib.sha256("".join(f"{p.relative_to(ROOT)} {sha(p)}\\n" for p in sorted(files)).encode()).hexdigest()
+    return hashlib.sha256("".join(f"{stamp_path(p)} {sha(p)}\\n" for p in sorted(files)).encode()).hexdigest()
 
 
 def release(plugin, commit, previous):
@@ -84,7 +97,7 @@ def release(plugin, commit, previous):
     if previous and tuple(map(int, manifest["version"].split("."))) < tuple(map(int, previous["version"].split("."))):
         raise ValueError(f"{tag} is older than the catalog version")
     print(f"Checking {tag}", flush=True)
-    source = source_digest(OFFICIAL[plugin])
+    source = source_digest(plugin, tag)
     stamp = f"<!-- plugin-source {source} -->"
     imported = json.loads((CATALOG / "imported.json").read_text()).get(tag)
     if imported and imported["source"] != source:
@@ -143,7 +156,7 @@ def readme(index, commit):
     for card in index["entries"]:
         if card["repository"] != REPO:
             community.append(card)
-        elif card["id"] in EXAMPLES:
+        elif OFFICIAL.get(card["id"], "").startswith(("examples/", "template/")):
             examples.append(card)
         else:
             plugins.append(card)

@@ -41,7 +41,7 @@
 
 ## Разработчику
 
-В репозитории Bridge выполните `sh plugins/export.sh yt-music ../yt-music` и перейдите в созданную папку. Если вы уже получили отдельный проект с `build.sh`, работайте в его корне. Для сборки нужны Go 1.27.3, Python 3, curl, patch, tar и zstd. [Сценарий сборки](prepare.py) проверяет SHA-256 исходников и архива YAM. Из него берутся только медиакомпоненты и лицензии. Основная программа собирается с [патчем для обработки фраз](disable-voice.patch). Изменение предложено в [ytm-alice #51](https://github.com/SPAWNRYS-ban/ytm-alice/pull/51).
+В корне репозитория `quasar-bridge-plugins` выполните `sh plugins/export.sh yt-music ../yt-music` и перейдите в созданную папку. Если вы уже получили отдельный проект с `build.sh`, работайте в его корне. Для сборки нужны Go 1.27.3, Python 3, curl, patch, tar и zstd. [Сценарий сборки](prepare.py) проверяет SHA-256 исходников и архива YAM. Из него берутся только медиакомпоненты и лицензии. Основная программа собирается с [патчем для обработки фраз](disable-voice.patch). Изменение предложено в [ytm-alice #51](https://github.com/SPAWNRYS-ban/ytm-alice/pull/51).
 
 ```sh
 go test ./*.go

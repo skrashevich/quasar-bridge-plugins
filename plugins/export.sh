@@ -1,8 +1,8 @@
 #!/bin/sh
-# Copy a standalone example or a collection without build outputs or local state.
+# Copy a standalone plugin or a collection without build outputs or local state.
 set -eu
 if [ "$#" -ne 2 ]; then
-    echo "usage: sh plugins/export.sh EXAMPLE|collection NEW_DIRECTORY" >&2
+    echo "usage: sh plugins/export.sh PLUGIN|collection NEW_DIRECTORY" >&2
     exit 1
 fi
 root=$(CDPATH='' cd "$(dirname "$0")" && pwd)
@@ -10,8 +10,9 @@ root=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 copy_plugin() {
     case "$1" in
         sh|go) src="$root/template/$1" ;;
-        counter|station-status|shopping-list|yt-music|soundcloud|stopwatch) src="$root/examples/$1" ;;
-        *) echo "unknown example: $1" >&2; exit 1 ;;
+        yt-music|soundcloud) src="$root/$1" ;;
+        counter|station-status|shopping-list|stopwatch) src="$root/examples/$1" ;;
+        *) echo "unknown plugin: $1" >&2; exit 1 ;;
     esac
     dest=$2
     mkdir -- "$dest"
@@ -50,8 +51,8 @@ if [ "$1" = collection ]; then
     cp "$root/template/collection/release.yml" "$2/.github/workflows/"
     cp "$root/template/collection/build.py" "$root/template/collection/README.md" "$2/"
     printf '/dist/\n' > "$2/.gitignore"
-    for example in counter station-status shopping-list yt-music soundcloud stopwatch; do
-        copy_plugin "$example" "$2/plugins/$example" collection
+    for plugin in counter station-status shopping-list yt-music soundcloud stopwatch; do
+        copy_plugin "$plugin" "$2/plugins/$plugin" collection
     done
 else
     copy_plugin "$1" "$2" standalone
