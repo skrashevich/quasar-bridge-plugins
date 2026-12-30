@@ -13,7 +13,7 @@ copy_plugin() {
         tinyasr)
             mkdir -p "$2/service/src"
             cp "$root/tinyasr/service"/Cargo.* "$2/service/"
-            cp "$root/tinyasr/service/src/main.rs" "$2/service/src/"
+            cp "$root/tinyasr/service/src/"*.rs "$2/service/src/"
             for file in build.py inputs.sha256 plugin.base.json LICENSE NOTICE README.md; do
                 cp "$root/tinyasr/$file" "$2/"
             done

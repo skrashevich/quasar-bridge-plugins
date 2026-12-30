@@ -8,6 +8,22 @@ impl Models {
 
     pub const COMMAND_LIMIT: usize = CAP as usize;
 
+    pub const INTERACTIVE_LIMIT: usize = 6 * crate::SAMPLE_RATE as usize;
+
+    pub fn command_beam(short: bool, samples: usize) -> usize {
+        if short {
+            crate::DEFAULT_BEAM
+        } else if samples <= Self::INTERACTIVE_LIMIT {
+            // A small shift relative to the 40 ms frame grid can flip an
+            // early greedy token. Keep alternatives until later context
+            // resolves it, without running the encoder a second time.
+            8
+        } else {
+            // Bound decoder work for longer recordings.
+            1
+        }
+    }
+
     /// One encoder pass for a bounded utterance with a known endpoint.
     pub fn decode_command(
         &self,
@@ -16,18 +32,16 @@ impl Models {
         short: bool,
     ) -> Result<String, String> {
         let lang = self.one_lang(language)?;
-        let beam = if short {
-            // Single words need more search and no trailing silence.
-            crate::DEFAULT_BEAM
-        } else {
+        // Measure the same crop in preview and finish, before right padding.
+        let beam = Self::command_beam(short, audio.len());
+        if !short {
             // Preserve the file decoder's final frame alignment and right context.
             let frame = FR as usize;
             audio.resize(
                 audio.len().div_ceil(frame) * frame + crate::session::TAIL,
                 0.0,
             );
-            1
-        };
+        }
         Ok(self.with_threads(|| {
             let tokens = self.asr.full(&audio, lang, beam, false, None);
             words(&self.asr.pieces, &tokens, 0.0)

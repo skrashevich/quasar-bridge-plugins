@@ -21,7 +21,6 @@ const SHORT_TAIL: usize = RATE * 80 / 1000;
 const LONG_TAIL: usize = RATE * 160 / 1000;
 
 const PREVIEW_PAUSE: usize = RATE * 320 / 1000;
-const PREVIEW_LIMIT: usize = 6 * RATE;
 type Transcript = Result<String, String>;
 
 struct Job {
@@ -114,7 +113,7 @@ impl Utterance {
             return;
         }
         let (start, end, short) = self.segment().unwrap();
-        if end - start <= PREVIEW_LIMIT {
+        if end - start <= Models::INTERACTIVE_LIMIT {
             let (job, rx) = self.job(start, end, short);
             if jobs.try_send(job).is_ok() {
                 self.pending = Some(rx);
@@ -301,6 +300,17 @@ mod tests {
             long.segment(),
             Some((10 * BLOCK - PRE_ROLL, 32 * BLOCK + LONG_TAIL, false))
         );
+    }
+
+    #[test]
+    fn decoder_keeps_alternatives_for_interactive_phrases() {
+        assert_eq!(
+            Models::command_beam(true, SHORT_LEAD + PAUSE),
+            tinyasr::DEFAULT_BEAM
+        );
+        assert_eq!(Models::command_beam(false, PAUSE + BLOCK), 8);
+        assert_eq!(Models::command_beam(false, 6 * RATE), 8);
+        assert_eq!(Models::command_beam(false, 6 * RATE + 1), 1);
     }
 
     fn paused() -> Utterance {
