@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "sequence": 1798488831850,
-  "expires": "2027-01-11T20:13:51.850789934Z",
+  "sequence": 1798598512711,
+  "expires": "2027-01-13T02:41:52.711904244Z",
   "entries": [
     {
       "id": "airplay",
@@ -151,13 +151,13 @@
       "id": "tinyasr",
       "name": "TinyASR",
       "summary": "Распознаёт русскую, английскую и украинскую речь на колонке. Модель и детектор конца фразы входят в пакет.",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "repository": "skrashevich/quasar-bridge-plugins",
       "repository_id": 1514731663,
       "owner_id": 15078499,
-      "release_id": 501253925,
-      "tag": "tinyasr-v1.0.3",
-      "manifest_sha256": "8459cedc6bdee19ccb08fa61f50f3fa9524082af9e90f38907581a508acf2439",
+      "release_id": 503334119,
+      "tag": "tinyasr-v1.0.4",
+      "manifest_sha256": "5c8f470600d039b0f862c6152219c54429a0cea3455fcc7f4672fa9aff0d06b8",
       "targets": [
         "linux-arm64"
       ]
