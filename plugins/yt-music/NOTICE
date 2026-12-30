@@ -10,8 +10,10 @@ https://github.com/Artem-Babich/quasar-bridge/tree/00a27df9b50df1d36daba3ea32c8c
 Changes include a loopback-only HTTP client, explicit plugin actions and
 text responses for Quasar Bridge command protocol v1.
 
-Station 2 bundle includes ytm-alice 0.7.8 (MIT, ytm-alice contributors)
-https://github.com/SPAWNRYS-ban/ytm-alice/tree/94f0b00c6f41502707c4013bb3e3b2d5ede089fa
-Changes: optional external voice handling via YTM_ALICE_VOICE=0.
+Station 2 and AS09A bundles include ytm-alice revision 6ac9a42 (MIT, ytm-alice contributors)
+https://github.com/SPAWNRYS-ban/ytm-alice/tree/6ac9a4277120cb4f5a68ce385f2e77974602bbe7
+Native media helpers come from the v0.7.8 Station 2 YAM package.
+The bridge disables built-in voice handling via YTM_ALICE_VOICE=0.
+AS09A uses the Bridge output helper and handles loss of playback focus.
 Original notices, licenses and credits for media components and dependencies
 are included under share/ytm-alice. The YAM installer is not used.

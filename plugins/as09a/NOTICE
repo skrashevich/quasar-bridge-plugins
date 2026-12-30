@@ -240,3 +240,8 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+The AS09A arm64 package includes the FFmpeg command-line decoder, version 7.1.2,
+unmodified, built with network access disabled. LGPL-2.1-or-later, see
+FFmpeg.LGPLv2.1 in the package. Source: https://ffmpeg.org/releases/ffmpeg-7.1.2.tar.xz
+Build flags and checksum: prepare.py. The decoder is a separate executable.

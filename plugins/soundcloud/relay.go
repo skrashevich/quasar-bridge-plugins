@@ -16,7 +16,9 @@ import (
 )
 
 const (
-	relayMaxManifestBytes = 1 << 20
+	// Long VOD playlists contain a signed URL per ten-second segment.
+	// Bound the upstream text separately from the 4096 relay resources.
+	relayMaxManifestBytes = 4 << 20
 	relayMaxArtworkBytes  = 8 << 20
 	relayResourceTTL      = 2 * time.Hour
 	relayMaxLifetime      = 26 * time.Hour // Covers a 24-hour track plus two hours of grace.

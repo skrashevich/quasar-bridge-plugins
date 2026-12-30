@@ -3,14 +3,17 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
 	"net"
 	"os"
+	"os/exec"
 	"strings"
 	"syscall"
+	"time"
 )
 
 // Only this child's getaddrinfo() resolves the production host to the local
@@ -81,6 +84,39 @@ func runProduction(in *bufio.Reader) error {
 func init() {
 	loadIdentity = productionIdentity
 	firmwarePeer = ownsConnection
+	hardwareSerial = readSerial
+}
+
+// S23hostname.sh uses devinfo --serial on AS09A. Accept a single literal
+// assignment, never evaluate shell output or derive an ID from the hostname.
+func readSerial(ctx context.Context) string {
+	const path = "/usr/bin/devinfo"
+	if checkFirmwareProgram(path, "f975778c3ceabab88f536792acf599733186dd791e4657c710debf6ad288c623") != nil {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(ctx, time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, path, "--serial")
+	cmd.Env = agentEnv
+	out, err := cmd.Output()
+	if err != nil {
+		return ""
+	}
+	return parseSerial(string(out))
+}
+
+func parseSerial(line string) string {
+	s, ok := strings.CutPrefix(strings.TrimSpace(line), "SERIAL=")
+	if !ok {
+		return ""
+	}
+	if len(s) >= 2 && (s[0] == '"' || s[0] == '\'') && s[0] == s[len(s)-1] {
+		s = s[1 : len(s)-1]
+	}
+	if len(s) > 128 || strings.Trim(s, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.:/") != "" {
+		return ""
+	}
+	return s
 }
 
 func checkTrustDir(dir string) error {

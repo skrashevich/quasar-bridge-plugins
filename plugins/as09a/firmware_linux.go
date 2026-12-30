@@ -22,27 +22,34 @@ const (
 
 var agentEnv = []string{"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "HOME=/root", "LANG=C", "XDG_CONFIG_HOME=/var"}
 
+func checkFirmwareProgram(p, hash string) error {
+	f, e := os.Open(p)
+	if e != nil {
+		return e
+	}
+	h := sha256.New()
+	_, e = io.Copy(h, f)
+	f.Close()
+	if e != nil {
+		return e
+	}
+	if fmt.Sprintf("%x", h.Sum(nil)) != hash {
+		return fmt.Errorf("неизвестная версия %s, нужна AS09A VER0201", p)
+	}
+	if e = syscall.Access(p, 1); e != nil {
+		return fmt.Errorf("%s: %w", p, e)
+	}
+	return nil
+}
+
 func checkFiles() error {
 	for p, hash := range map[string]string{
 		agentPath:    "0fab5c212d7d1e5ab3c5196b118b4e50a1cc1a457b59179b630ade2c1d36fa73",
 		agentWrapper: "8a234e5b7354a3981128c827aa5b7d766b3dfdb9e27f9196948b43bd3a36263a",
 		initScript:   "7458ef8b1a51f831738efeb3198365657f33ac870c79205c410c9c9fb3cef9c2",
 	} {
-		f, e := os.Open(p)
-		if e != nil {
+		if e := checkFirmwareProgram(p, hash); e != nil {
 			return e
-		}
-		h := sha256.New()
-		_, e = io.Copy(h, f)
-		f.Close()
-		if e != nil {
-			return e
-		}
-		if fmt.Sprintf("%x", h.Sum(nil)) != hash {
-			return fmt.Errorf("неизвестная версия %s, нужна AS09A VER0201", p)
-		}
-		if e = syscall.Access(p, 1); e != nil {
-			return fmt.Errorf("%s: %w", p, e)
 		}
 	}
 	for _, p := range []string{"/dev/watchdog", "/bin/sh", "/usr/bin/pgrep", "/dev/null"} {

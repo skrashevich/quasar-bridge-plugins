@@ -18,6 +18,13 @@ import (
 )
 
 func main() {
+	if sock := os.Getenv("QUASAR_PLAYER_SOCKET"); sock != "" && len(os.Args) > 1 && os.Args[1] == "-q" {
+		if err := platformPCM(sock, os.Args[1:], os.Stdin); err != nil {
+			log.Print(err)
+			os.Exit(1)
+		}
+		return
+	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	go func() { <-ctx.Done(); os.Stdin.Close() }()
@@ -55,6 +62,12 @@ func serve(ctx context.Context, in io.Reader, out io.Writer) error {
 				data, _ := json.Marshal(Response{Status: Status{State: StateStopped}, Error: err.Error()})
 				_, err = out.Write(append(data, '\n'))
 				return err
+			}
+			if os.Getenv("QUASAR_PLAYER_SOCKET") != "" && c.Aplay == "" {
+				c.Aplay, err = os.Executable()
+				if err != nil {
+					return err
+				}
 			}
 			cfg := airplay.Config{Name: c.Name, Interface: c.Interface, ListenAddress: c.ListenAddress, DataDir: c.DataDir, Aplay: c.Aplay, Device: c.Device, InitialVolumeDB: c.InitialVolumeDB}
 			if c.OutputDelayMS != nil {

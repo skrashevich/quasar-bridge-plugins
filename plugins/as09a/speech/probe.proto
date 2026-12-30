@@ -1,0 +1,5 @@
+syntax = "proto3";
+package vk.voice.grpc.front.v1.api.client_probe;
+option go_package = "github.com/skrashevich/quasar-bridge-plugins/plugins/as09a/speech";
+message AuthReadyRequest {}
+message AuthReadyResponse {}

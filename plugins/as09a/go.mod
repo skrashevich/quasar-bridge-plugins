@@ -4,7 +4,7 @@ go 1.27.3
 
 require (
 	github.com/coder/websocket v1.8.17
-	github.com/skrashevich/quasar-bridge v0.9.0-beta3.0.20261229235428-870650b2f935
+	github.com/skrashevich/quasar-bridge v0.9.0-beta3.0.20261230180658-614265413f28
 	google.golang.org/grpc v1.82.1
 	google.golang.org/protobuf v1.36.12
 )

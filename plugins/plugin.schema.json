@@ -42,7 +42,7 @@
         "max_devices":{"type":"integer","minimum":1,"maximum":8},
         "capabilities":{
           "type":"array","uniqueItems":true,
-          "items":{"enum":["input.text","input.pcm","input.barge_in","output.stop","output.text","output.pcm","output.pull","native.forward","dialogue.listen","device.state"]},
+          "items":{"enum":["input.text","input.pcm","input.barge_in","output.stop","output.text","output.pcm","output.pull","native.forward","dialogue.listen","device.state","player"]},
           "allOf":[
             {"contains":{"enum":["input.text","input.pcm"]}},
             {"contains":{"enum":["output.text","output.pcm"]}},

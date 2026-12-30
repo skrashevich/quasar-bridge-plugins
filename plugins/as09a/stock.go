@@ -26,6 +26,7 @@ const (
 )
 
 type stockRoute struct {
+	front     *voiceFront
 	stats     *routeState
 	online    atomic.Int32
 	proxy     *httputil.ReverseProxy
@@ -64,6 +65,7 @@ func serverIdentity(chain, key, bundle []byte, name string) (tls.Certificate, er
 
 var loadIdentity func() (tls.Certificate, error)
 var firmwarePeer func(net.Addr) bool
+var hardwareSerial func(context.Context) string
 
 func (s *stockRoute) serve(ctx context.Context, b *backend) error {
 	if loadIdentity == nil || firmwarePeer == nil {
@@ -93,6 +95,17 @@ func (s *stockRoute) serve(ctx context.Context, b *backend) error {
 		DisableCompression: true,
 	}
 	defer tr.CloseIdleConnections()
+	if b.recognize != nil {
+		cc, e := openVoiceFront(tr.TLSClientConfig)
+		if e != nil {
+			return errors.New("Ошибка настройки Voice Front")
+		}
+		defer cc.Close()
+		s.front = newVoiceFront(cc)
+		if hardwareSerial != nil {
+			s.front.serial = hardwareSerial(ctx)
+		}
+	}
 	s.configure(productionHost, tr)
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()

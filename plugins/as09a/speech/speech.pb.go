@@ -21,6 +21,106 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type AudioOptions_Format int32
+
+const (
+	AudioOptions_UNSPECIFIED AudioOptions_Format = 0
+	AudioOptions_WAVE        AudioOptions_Format = 1
+	AudioOptions_OGG_OPUS    AudioOptions_Format = 2
+)
+
+// Enum value maps for AudioOptions_Format.
+var (
+	AudioOptions_Format_name = map[int32]string{
+		0: "UNSPECIFIED",
+		1: "WAVE",
+		2: "OGG_OPUS",
+	}
+	AudioOptions_Format_value = map[string]int32{
+		"UNSPECIFIED": 0,
+		"WAVE":        1,
+		"OGG_OPUS":    2,
+	}
+)
+
+func (x AudioOptions_Format) Enum() *AudioOptions_Format {
+	p := new(AudioOptions_Format)
+	*p = x
+	return p
+}
+
+func (x AudioOptions_Format) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AudioOptions_Format) Descriptor() protoreflect.EnumDescriptor {
+	return file_speech_speech_proto_enumTypes[0].Descriptor()
+}
+
+func (AudioOptions_Format) Type() protoreflect.EnumType {
+	return &file_speech_speech_proto_enumTypes[0]
+}
+
+func (x AudioOptions_Format) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AudioOptions_Format.Descriptor instead.
+func (AudioOptions_Format) EnumDescriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{1, 0}
+}
+
+type SpeechRequestInit_Mode int32
+
+const (
+	SpeechRequestInit_UNSPECIFIED SpeechRequestInit_Mode = 0
+	SpeechRequestInit_GENERAL     SpeechRequestInit_Mode = 1
+	SpeechRequestInit_FLOWMODE    SpeechRequestInit_Mode = 2
+)
+
+// Enum value maps for SpeechRequestInit_Mode.
+var (
+	SpeechRequestInit_Mode_name = map[int32]string{
+		0: "UNSPECIFIED",
+		1: "GENERAL",
+		2: "FLOWMODE",
+	}
+	SpeechRequestInit_Mode_value = map[string]int32{
+		"UNSPECIFIED": 0,
+		"GENERAL":     1,
+		"FLOWMODE":    2,
+	}
+)
+
+func (x SpeechRequestInit_Mode) Enum() *SpeechRequestInit_Mode {
+	p := new(SpeechRequestInit_Mode)
+	*p = x
+	return p
+}
+
+func (x SpeechRequestInit_Mode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SpeechRequestInit_Mode) Descriptor() protoreflect.EnumDescriptor {
+	return file_speech_speech_proto_enumTypes[1].Descriptor()
+}
+
+func (SpeechRequestInit_Mode) Type() protoreflect.EnumType {
+	return &file_speech_speech_proto_enumTypes[1]
+}
+
+func (x SpeechRequestInit_Mode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SpeechRequestInit_Mode.Descriptor instead.
+func (SpeechRequestInit_Mode) EnumDescriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{10, 0}
+}
+
+// Wire subset of Voice Front v1. Unused nested options are omitted.
+// See README for the descriptor source and limits of the observations.
 type Empty struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -57,6 +157,534 @@ func (*Empty) Descriptor() ([]byte, []int) {
 	return file_speech_speech_proto_rawDescGZIP(), []int{0}
 }
 
+type AudioOptions struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Format        AudioOptions_Format    `protobuf:"varint,1,opt,name=format,proto3,enum=vk.voice.grpc.front.v1.api.phrase.AudioOptions_Format" json:"format,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AudioOptions) Reset() {
+	*x = AudioOptions{}
+	mi := &file_speech_speech_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AudioOptions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AudioOptions) ProtoMessage() {}
+
+func (x *AudioOptions) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AudioOptions.ProtoReflect.Descriptor instead.
+func (*AudioOptions) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AudioOptions) GetFormat() AudioOptions_Format {
+	if x != nil {
+		return x.Format
+	}
+	return AudioOptions_UNSPECIFIED
+}
+
+type QoS struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	StatusIntervalMs int32                  `protobuf:"varint,1,opt,name=status_interval_ms,json=statusIntervalMs,proto3" json:"status_interval_ms,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *QoS) Reset() {
+	*x = QoS{}
+	mi := &file_speech_speech_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QoS) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QoS) ProtoMessage() {}
+
+func (x *QoS) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QoS.ProtoReflect.Descriptor instead.
+func (*QoS) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *QoS) GetStatusIntervalMs() int32 {
+	if x != nil {
+		return x.StatusIntervalMs
+	}
+	return 0
+}
+
+type Capabilities struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Json          []byte                 `protobuf:"bytes,1,opt,name=json,proto3" json:"json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Capabilities) Reset() {
+	*x = Capabilities{}
+	mi := &file_speech_speech_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Capabilities) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Capabilities) ProtoMessage() {}
+
+func (x *Capabilities) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Capabilities.ProtoReflect.Descriptor instead.
+func (*Capabilities) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Capabilities) GetJson() []byte {
+	if x != nil {
+		return x.Json
+	}
+	return nil
+}
+
+type Device struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Serial        string                 `protobuf:"bytes,1,opt,name=serial,proto3" json:"serial,omitempty"`
+	Version       string                 `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	Brand         string                 `protobuf:"bytes,3,opt,name=brand,proto3" json:"brand,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Device) Reset() {
+	*x = Device{}
+	mi := &file_speech_speech_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Device) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Device) ProtoMessage() {}
+
+func (x *Device) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Device.ProtoReflect.Descriptor instead.
+func (*Device) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *Device) GetSerial() string {
+	if x != nil {
+		return x.Serial
+	}
+	return ""
+}
+
+func (x *Device) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *Device) GetBrand() string {
+	if x != nil {
+		return x.Brand
+	}
+	return ""
+}
+
+type Speaker struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MicOn         bool                   `protobuf:"varint,4,opt,name=mic_on,json=micOn,proto3" json:"mic_on,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Speaker) Reset() {
+	*x = Speaker{}
+	mi := &file_speech_speech_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Speaker) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Speaker) ProtoMessage() {}
+
+func (x *Speaker) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Speaker.ProtoReflect.Descriptor instead.
+func (*Speaker) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Speaker) GetMicOn() bool {
+	if x != nil {
+		return x.MicOn
+	}
+	return false
+}
+
+type Platform struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CapsulaState  *Speaker               `protobuf:"bytes,3,opt,name=capsula_state,json=capsulaState,proto3" json:"capsula_state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Platform) Reset() {
+	*x = Platform{}
+	mi := &file_speech_speech_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Platform) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Platform) ProtoMessage() {}
+
+func (x *Platform) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Platform.ProtoReflect.Descriptor instead.
+func (*Platform) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *Platform) GetCapsulaState() *Speaker {
+	if x != nil {
+		return x.CapsulaState
+	}
+	return nil
+}
+
+type State struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	State         *Platform              `protobuf:"bytes,1,opt,name=state,proto3" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *State) Reset() {
+	*x = State{}
+	mi := &file_speech_speech_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *State) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*State) ProtoMessage() {}
+
+func (x *State) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use State.ProtoReflect.Descriptor instead.
+func (*State) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *State) GetState() *Platform {
+	if x != nil {
+		return x.State
+	}
+	return nil
+}
+
+type Client struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Capabilities   *Capabilities          `protobuf:"bytes,1,opt,name=capabilities,proto3" json:"capabilities,omitempty"`
+	State          *State                 `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
+	Timezone       string                 `protobuf:"bytes,4,opt,name=timezone,proto3" json:"timezone,omitempty"`
+	ActivationType string                 `protobuf:"bytes,8,opt,name=activation_type,json=activationType,proto3" json:"activation_type,omitempty"`
+	SafeModes      int32                  `protobuf:"varint,11,opt,name=safe_modes,json=safeModes,proto3" json:"safe_modes,omitempty"`
+	DeviceInfo     *Device                `protobuf:"bytes,12,opt,name=device_info,json=deviceInfo,proto3" json:"device_info,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *Client) Reset() {
+	*x = Client{}
+	mi := &file_speech_speech_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Client) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Client) ProtoMessage() {}
+
+func (x *Client) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Client.ProtoReflect.Descriptor instead.
+func (*Client) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *Client) GetCapabilities() *Capabilities {
+	if x != nil {
+		return x.Capabilities
+	}
+	return nil
+}
+
+func (x *Client) GetState() *State {
+	if x != nil {
+		return x.State
+	}
+	return nil
+}
+
+func (x *Client) GetTimezone() string {
+	if x != nil {
+		return x.Timezone
+	}
+	return ""
+}
+
+func (x *Client) GetActivationType() string {
+	if x != nil {
+		return x.ActivationType
+	}
+	return ""
+}
+
+func (x *Client) GetSafeModes() int32 {
+	if x != nil {
+		return x.SafeModes
+	}
+	return 0
+}
+
+func (x *Client) GetDeviceInfo() *Device {
+	if x != nil {
+		return x.DeviceInfo
+	}
+	return nil
+}
+
+type Keyword struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NoKw          *Empty                 `protobuf:"bytes,4,opt,name=no_kw,json=noKw,proto3" json:"no_kw,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Keyword) Reset() {
+	*x = Keyword{}
+	mi := &file_speech_speech_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Keyword) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Keyword) ProtoMessage() {}
+
+func (x *Keyword) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Keyword.ProtoReflect.Descriptor instead.
+func (*Keyword) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *Keyword) GetNoKw() *Empty {
+	if x != nil {
+		return x.NoKw
+	}
+	return nil
+}
+
+type SpeechRequestInit struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	AudioOptions   *AudioOptions          `protobuf:"bytes,1,opt,name=audio_options,json=audioOptions,proto3" json:"audio_options,omitempty"`
+	QosOptions     *QoS                   `protobuf:"bytes,2,opt,name=qos_options,json=qosOptions,proto3" json:"qos_options,omitempty"`
+	ClientOptions  *Client                `protobuf:"bytes,3,opt,name=client_options,json=clientOptions,proto3" json:"client_options,omitempty"`
+	Mode           SpeechRequestInit_Mode `protobuf:"varint,4,opt,name=mode,proto3,enum=vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit_Mode" json:"mode,omitempty"`
+	KeywordOptions *Keyword               `protobuf:"bytes,6,opt,name=keyword_options,json=keywordOptions,proto3" json:"keyword_options,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SpeechRequestInit) Reset() {
+	*x = SpeechRequestInit{}
+	mi := &file_speech_speech_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SpeechRequestInit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SpeechRequestInit) ProtoMessage() {}
+
+func (x *SpeechRequestInit) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SpeechRequestInit.ProtoReflect.Descriptor instead.
+func (*SpeechRequestInit) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *SpeechRequestInit) GetAudioOptions() *AudioOptions {
+	if x != nil {
+		return x.AudioOptions
+	}
+	return nil
+}
+
+func (x *SpeechRequestInit) GetQosOptions() *QoS {
+	if x != nil {
+		return x.QosOptions
+	}
+	return nil
+}
+
+func (x *SpeechRequestInit) GetClientOptions() *Client {
+	if x != nil {
+		return x.ClientOptions
+	}
+	return nil
+}
+
+func (x *SpeechRequestInit) GetMode() SpeechRequestInit_Mode {
+	if x != nil {
+		return x.Mode
+	}
+	return SpeechRequestInit_UNSPECIFIED
+}
+
+func (x *SpeechRequestInit) GetKeywordOptions() *Keyword {
+	if x != nil {
+		return x.KeywordOptions
+	}
+	return nil
+}
+
 type SpeechRequestChunk struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ChunkNum      int32                  `protobuf:"varint,1,opt,name=chunk_num,json=chunkNum,proto3" json:"chunk_num,omitempty"`
@@ -67,7 +695,7 @@ type SpeechRequestChunk struct {
 
 func (x *SpeechRequestChunk) Reset() {
 	*x = SpeechRequestChunk{}
-	mi := &file_speech_speech_proto_msgTypes[1]
+	mi := &file_speech_speech_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79,7 +707,7 @@ func (x *SpeechRequestChunk) String() string {
 func (*SpeechRequestChunk) ProtoMessage() {}
 
 func (x *SpeechRequestChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_speech_speech_proto_msgTypes[1]
+	mi := &file_speech_speech_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -92,7 +720,7 @@ func (x *SpeechRequestChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeechRequestChunk.ProtoReflect.Descriptor instead.
 func (*SpeechRequestChunk) Descriptor() ([]byte, []int) {
-	return file_speech_speech_proto_rawDescGZIP(), []int{1}
+	return file_speech_speech_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SpeechRequestChunk) GetChunkNum() int32 {
@@ -118,7 +746,7 @@ type SpeechRequestAbort struct {
 
 func (x *SpeechRequestAbort) Reset() {
 	*x = SpeechRequestAbort{}
-	mi := &file_speech_speech_proto_msgTypes[2]
+	mi := &file_speech_speech_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -130,7 +758,7 @@ func (x *SpeechRequestAbort) String() string {
 func (*SpeechRequestAbort) ProtoMessage() {}
 
 func (x *SpeechRequestAbort) ProtoReflect() protoreflect.Message {
-	mi := &file_speech_speech_proto_msgTypes[2]
+	mi := &file_speech_speech_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -143,7 +771,7 @@ func (x *SpeechRequestAbort) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeechRequestAbort.ProtoReflect.Descriptor instead.
 func (*SpeechRequestAbort) Descriptor() ([]byte, []int) {
-	return file_speech_speech_proto_rawDescGZIP(), []int{2}
+	return file_speech_speech_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SpeechRequestAbort) GetReason() string {
@@ -155,20 +783,20 @@ func (x *SpeechRequestAbort) GetReason() string {
 
 type SpeechRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Types that are valid to be assigned to Payload:
+	// Types that are valid to be assigned to Kind:
 	//
 	//	*SpeechRequest_Init
 	//	*SpeechRequest_Chunk
 	//	*SpeechRequest_Eos
 	//	*SpeechRequest_Abort
-	Payload       isSpeechRequest_Payload `protobuf_oneof:"payload"`
+	Kind          isSpeechRequest_Kind `protobuf_oneof:"kind"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SpeechRequest) Reset() {
 	*x = SpeechRequest{}
-	mi := &file_speech_speech_proto_msgTypes[3]
+	mi := &file_speech_speech_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -180,7 +808,7 @@ func (x *SpeechRequest) String() string {
 func (*SpeechRequest) ProtoMessage() {}
 
 func (x *SpeechRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_speech_speech_proto_msgTypes[3]
+	mi := &file_speech_speech_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -193,19 +821,19 @@ func (x *SpeechRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeechRequest.ProtoReflect.Descriptor instead.
 func (*SpeechRequest) Descriptor() ([]byte, []int) {
-	return file_speech_speech_proto_rawDescGZIP(), []int{3}
+	return file_speech_speech_proto_rawDescGZIP(), []int{13}
 }
 
-func (x *SpeechRequest) GetPayload() isSpeechRequest_Payload {
+func (x *SpeechRequest) GetKind() isSpeechRequest_Kind {
 	if x != nil {
-		return x.Payload
+		return x.Kind
 	}
 	return nil
 }
 
-func (x *SpeechRequest) GetInit() *Empty {
+func (x *SpeechRequest) GetInit() *SpeechRequestInit {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechRequest_Init); ok {
+		if x, ok := x.Kind.(*SpeechRequest_Init); ok {
 			return x.Init
 		}
 	}
@@ -214,7 +842,7 @@ func (x *SpeechRequest) GetInit() *Empty {
 
 func (x *SpeechRequest) GetChunk() *SpeechRequestChunk {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechRequest_Chunk); ok {
+		if x, ok := x.Kind.(*SpeechRequest_Chunk); ok {
 			return x.Chunk
 		}
 	}
@@ -223,7 +851,7 @@ func (x *SpeechRequest) GetChunk() *SpeechRequestChunk {
 
 func (x *SpeechRequest) GetEos() *Empty {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechRequest_Eos); ok {
+		if x, ok := x.Kind.(*SpeechRequest_Eos); ok {
 			return x.Eos
 		}
 	}
@@ -232,19 +860,19 @@ func (x *SpeechRequest) GetEos() *Empty {
 
 func (x *SpeechRequest) GetAbort() *SpeechRequestAbort {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechRequest_Abort); ok {
+		if x, ok := x.Kind.(*SpeechRequest_Abort); ok {
 			return x.Abort
 		}
 	}
 	return nil
 }
 
-type isSpeechRequest_Payload interface {
-	isSpeechRequest_Payload()
+type isSpeechRequest_Kind interface {
+	isSpeechRequest_Kind()
 }
 
 type SpeechRequest_Init struct {
-	Init *Empty `protobuf:"bytes,1,opt,name=init,proto3,oneof"`
+	Init *SpeechRequestInit `protobuf:"bytes,1,opt,name=init,proto3,oneof"`
 }
 
 type SpeechRequest_Chunk struct {
@@ -259,24 +887,85 @@ type SpeechRequest_Abort struct {
 	Abort *SpeechRequestAbort `protobuf:"bytes,5,opt,name=abort,proto3,oneof"`
 }
 
-func (*SpeechRequest_Init) isSpeechRequest_Payload() {}
+func (*SpeechRequest_Init) isSpeechRequest_Kind() {}
 
-func (*SpeechRequest_Chunk) isSpeechRequest_Payload() {}
+func (*SpeechRequest_Chunk) isSpeechRequest_Kind() {}
 
-func (*SpeechRequest_Eos) isSpeechRequest_Payload() {}
+func (*SpeechRequest_Eos) isSpeechRequest_Kind() {}
 
-func (*SpeechRequest_Abort) isSpeechRequest_Payload() {}
+func (*SpeechRequest_Abort) isSpeechRequest_Kind() {}
+
+type ResponseQoS struct {
+	state                    protoimpl.MessageState `protogen:"open.v1"`
+	ChunkLengthMsHint        int32                  `protobuf:"varint,1,opt,name=chunk_length_ms_hint,json=chunkLengthMsHint,proto3" json:"chunk_length_ms_hint,omitempty"`
+	StatusIntervalMs         int32                  `protobuf:"varint,2,opt,name=status_interval_ms,json=statusIntervalMs,proto3" json:"status_interval_ms,omitempty"`
+	ChunksOverflowAcceptable bool                   `protobuf:"varint,3,opt,name=chunks_overflow_acceptable,json=chunksOverflowAcceptable,proto3" json:"chunks_overflow_acceptable,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *ResponseQoS) Reset() {
+	*x = ResponseQoS{}
+	mi := &file_speech_speech_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResponseQoS) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResponseQoS) ProtoMessage() {}
+
+func (x *ResponseQoS) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResponseQoS.ProtoReflect.Descriptor instead.
+func (*ResponseQoS) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ResponseQoS) GetChunkLengthMsHint() int32 {
+	if x != nil {
+		return x.ChunkLengthMsHint
+	}
+	return 0
+}
+
+func (x *ResponseQoS) GetStatusIntervalMs() int32 {
+	if x != nil {
+		return x.StatusIntervalMs
+	}
+	return 0
+}
+
+func (x *ResponseQoS) GetChunksOverflowAcceptable() bool {
+	if x != nil {
+		return x.ChunksOverflowAcceptable
+	}
+	return false
+}
 
 type SpeechResponseInit struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PhraseId      string                 `protobuf:"bytes,1,opt,name=phrase_id,json=phraseId,proto3" json:"phrase_id,omitempty"`
+	Qos           *ResponseQoS           `protobuf:"bytes,2,opt,name=qos,proto3" json:"qos,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SpeechResponseInit) Reset() {
 	*x = SpeechResponseInit{}
-	mi := &file_speech_speech_proto_msgTypes[4]
+	mi := &file_speech_speech_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -288,7 +977,7 @@ func (x *SpeechResponseInit) String() string {
 func (*SpeechResponseInit) ProtoMessage() {}
 
 func (x *SpeechResponseInit) ProtoReflect() protoreflect.Message {
-	mi := &file_speech_speech_proto_msgTypes[4]
+	mi := &file_speech_speech_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -301,7 +990,7 @@ func (x *SpeechResponseInit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeechResponseInit.ProtoReflect.Descriptor instead.
 func (*SpeechResponseInit) Descriptor() ([]byte, []int) {
-	return file_speech_speech_proto_rawDescGZIP(), []int{4}
+	return file_speech_speech_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SpeechResponseInit) GetPhraseId() string {
@@ -309,6 +998,81 @@ func (x *SpeechResponseInit) GetPhraseId() string {
 		return x.PhraseId
 	}
 	return ""
+}
+
+func (x *SpeechResponseInit) GetQos() *ResponseQoS {
+	if x != nil {
+		return x.Qos
+	}
+	return nil
+}
+
+type SpeechResponseStatus struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	ChunksReceived        int32                  `protobuf:"varint,1,opt,name=chunks_received,json=chunksReceived,proto3" json:"chunks_received,omitempty"`
+	AudioReceivedMs       int32                  `protobuf:"varint,2,opt,name=audio_received_ms,json=audioReceivedMs,proto3" json:"audio_received_ms,omitempty"`
+	LastChunkReceivedTsMs int64                  `protobuf:"varint,3,opt,name=last_chunk_received_ts_ms,json=lastChunkReceivedTsMs,proto3" json:"last_chunk_received_ts_ms,omitempty"`
+	StatusNum             int32                  `protobuf:"varint,4,opt,name=status_num,json=statusNum,proto3" json:"status_num,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *SpeechResponseStatus) Reset() {
+	*x = SpeechResponseStatus{}
+	mi := &file_speech_speech_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SpeechResponseStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SpeechResponseStatus) ProtoMessage() {}
+
+func (x *SpeechResponseStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SpeechResponseStatus.ProtoReflect.Descriptor instead.
+func (*SpeechResponseStatus) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *SpeechResponseStatus) GetChunksReceived() int32 {
+	if x != nil {
+		return x.ChunksReceived
+	}
+	return 0
+}
+
+func (x *SpeechResponseStatus) GetAudioReceivedMs() int32 {
+	if x != nil {
+		return x.AudioReceivedMs
+	}
+	return 0
+}
+
+func (x *SpeechResponseStatus) GetLastChunkReceivedTsMs() int64 {
+	if x != nil {
+		return x.LastChunkReceivedTsMs
+	}
+	return 0
+}
+
+func (x *SpeechResponseStatus) GetStatusNum() int32 {
+	if x != nil {
+		return x.StatusNum
+	}
+	return 0
 }
 
 type SpeechResponseTextSoFar struct {
@@ -320,7 +1084,7 @@ type SpeechResponseTextSoFar struct {
 
 func (x *SpeechResponseTextSoFar) Reset() {
 	*x = SpeechResponseTextSoFar{}
-	mi := &file_speech_speech_proto_msgTypes[5]
+	mi := &file_speech_speech_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -332,7 +1096,7 @@ func (x *SpeechResponseTextSoFar) String() string {
 func (*SpeechResponseTextSoFar) ProtoMessage() {}
 
 func (x *SpeechResponseTextSoFar) ProtoReflect() protoreflect.Message {
-	mi := &file_speech_speech_proto_msgTypes[5]
+	mi := &file_speech_speech_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -345,7 +1109,7 @@ func (x *SpeechResponseTextSoFar) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeechResponseTextSoFar.ProtoReflect.Descriptor instead.
 func (*SpeechResponseTextSoFar) Descriptor() ([]byte, []int) {
-	return file_speech_speech_proto_rawDescGZIP(), []int{5}
+	return file_speech_speech_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *SpeechResponseTextSoFar) GetText() string {
@@ -369,7 +1133,7 @@ type SpeechResponseFinish struct {
 
 func (x *SpeechResponseFinish) Reset() {
 	*x = SpeechResponseFinish{}
-	mi := &file_speech_speech_proto_msgTypes[6]
+	mi := &file_speech_speech_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -381,7 +1145,7 @@ func (x *SpeechResponseFinish) String() string {
 func (*SpeechResponseFinish) ProtoMessage() {}
 
 func (x *SpeechResponseFinish) ProtoReflect() protoreflect.Message {
-	mi := &file_speech_speech_proto_msgTypes[6]
+	mi := &file_speech_speech_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -394,7 +1158,7 @@ func (x *SpeechResponseFinish) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeechResponseFinish.ProtoReflect.Descriptor instead.
 func (*SpeechResponseFinish) Descriptor() ([]byte, []int) {
-	return file_speech_speech_proto_rawDescGZIP(), []int{6}
+	return file_speech_speech_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SpeechResponseFinish) GetContinuation() isSpeechResponseFinish_Continuation {
@@ -404,7 +1168,7 @@ func (x *SpeechResponseFinish) GetContinuation() isSpeechResponseFinish_Continua
 	return nil
 }
 
-func (x *SpeechResponseFinish) GetAbort() *SpeechRequestAbort {
+func (x *SpeechResponseFinish) GetAbort() *SpeechResponseFinish_ContinuationAbort {
 	if x != nil {
 		if x, ok := x.Continuation.(*SpeechResponseFinish_Abort); ok {
 			return x.Abort
@@ -436,7 +1200,7 @@ type isSpeechResponseFinish_Continuation interface {
 }
 
 type SpeechResponseFinish_Abort struct {
-	Abort *SpeechRequestAbort `protobuf:"bytes,1,opt,name=abort,proto3,oneof"`
+	Abort *SpeechResponseFinish_ContinuationAbort `protobuf:"bytes,1,opt,name=abort,proto3,oneof"`
 }
 
 type SpeechResponseFinish_Noop struct {
@@ -455,7 +1219,7 @@ func (*SpeechResponseFinish_Result) isSpeechResponseFinish_Continuation() {}
 
 type SpeechResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Types that are valid to be assigned to Payload:
+	// Types that are valid to be assigned to Kind:
 	//
 	//	*SpeechResponse_Init
 	//	*SpeechResponse_Eos
@@ -464,15 +1228,15 @@ type SpeechResponse struct {
 	//	*SpeechResponse_TextSoFar
 	//	*SpeechResponse_Commands
 	//	*SpeechResponse_Finish
-	Payload       isSpeechResponse_Payload `protobuf_oneof:"payload"`
-	SendTsMs      int64                    `protobuf:"varint,8,opt,name=send_ts_ms,json=sendTsMs,proto3" json:"send_ts_ms,omitempty"`
+	Kind          isSpeechResponse_Kind `protobuf_oneof:"kind"`
+	SendTsMs      int64                 `protobuf:"varint,8,opt,name=send_ts_ms,json=sendTsMs,proto3" json:"send_ts_ms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SpeechResponse) Reset() {
 	*x = SpeechResponse{}
-	mi := &file_speech_speech_proto_msgTypes[7]
+	mi := &file_speech_speech_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -484,7 +1248,7 @@ func (x *SpeechResponse) String() string {
 func (*SpeechResponse) ProtoMessage() {}
 
 func (x *SpeechResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_speech_speech_proto_msgTypes[7]
+	mi := &file_speech_speech_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -497,19 +1261,19 @@ func (x *SpeechResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeechResponse.ProtoReflect.Descriptor instead.
 func (*SpeechResponse) Descriptor() ([]byte, []int) {
-	return file_speech_speech_proto_rawDescGZIP(), []int{7}
+	return file_speech_speech_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *SpeechResponse) GetPayload() isSpeechResponse_Payload {
+func (x *SpeechResponse) GetKind() isSpeechResponse_Kind {
 	if x != nil {
-		return x.Payload
+		return x.Kind
 	}
 	return nil
 }
 
 func (x *SpeechResponse) GetInit() *SpeechResponseInit {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechResponse_Init); ok {
+		if x, ok := x.Kind.(*SpeechResponse_Init); ok {
 			return x.Init
 		}
 	}
@@ -518,16 +1282,16 @@ func (x *SpeechResponse) GetInit() *SpeechResponseInit {
 
 func (x *SpeechResponse) GetEos() *Empty {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechResponse_Eos); ok {
+		if x, ok := x.Kind.(*SpeechResponse_Eos); ok {
 			return x.Eos
 		}
 	}
 	return nil
 }
 
-func (x *SpeechResponse) GetStatus() *Empty {
+func (x *SpeechResponse) GetStatus() *SpeechResponseStatus {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechResponse_Status); ok {
+		if x, ok := x.Kind.(*SpeechResponse_Status); ok {
 			return x.Status
 		}
 	}
@@ -536,7 +1300,7 @@ func (x *SpeechResponse) GetStatus() *Empty {
 
 func (x *SpeechResponse) GetKeywordConfirmed() *Empty {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechResponse_KeywordConfirmed); ok {
+		if x, ok := x.Kind.(*SpeechResponse_KeywordConfirmed); ok {
 			return x.KeywordConfirmed
 		}
 	}
@@ -545,7 +1309,7 @@ func (x *SpeechResponse) GetKeywordConfirmed() *Empty {
 
 func (x *SpeechResponse) GetTextSoFar() *SpeechResponseTextSoFar {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechResponse_TextSoFar); ok {
+		if x, ok := x.Kind.(*SpeechResponse_TextSoFar); ok {
 			return x.TextSoFar
 		}
 	}
@@ -554,7 +1318,7 @@ func (x *SpeechResponse) GetTextSoFar() *SpeechResponseTextSoFar {
 
 func (x *SpeechResponse) GetCommands() *Empty {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechResponse_Commands); ok {
+		if x, ok := x.Kind.(*SpeechResponse_Commands); ok {
 			return x.Commands
 		}
 	}
@@ -563,7 +1327,7 @@ func (x *SpeechResponse) GetCommands() *Empty {
 
 func (x *SpeechResponse) GetFinish() *SpeechResponseFinish {
 	if x != nil {
-		if x, ok := x.Payload.(*SpeechResponse_Finish); ok {
+		if x, ok := x.Kind.(*SpeechResponse_Finish); ok {
 			return x.Finish
 		}
 	}
@@ -577,8 +1341,8 @@ func (x *SpeechResponse) GetSendTsMs() int64 {
 	return 0
 }
 
-type isSpeechResponse_Payload interface {
-	isSpeechResponse_Payload()
+type isSpeechResponse_Kind interface {
+	isSpeechResponse_Kind()
 }
 
 type SpeechResponse_Init struct {
@@ -590,7 +1354,7 @@ type SpeechResponse_Eos struct {
 }
 
 type SpeechResponse_Status struct {
-	Status *Empty `protobuf:"bytes,3,opt,name=status,proto3,oneof"`
+	Status *SpeechResponseStatus `protobuf:"bytes,3,opt,name=status,proto3,oneof"`
 }
 
 type SpeechResponse_KeywordConfirmed struct {
@@ -602,6 +1366,7 @@ type SpeechResponse_TextSoFar struct {
 }
 
 type SpeechResponse_Commands struct {
+	// A commands frame precludes local execution. Never interpret its Any values here.
 	Commands *Empty `protobuf:"bytes,6,opt,name=commands,proto3,oneof"`
 }
 
@@ -609,60 +1374,156 @@ type SpeechResponse_Finish struct {
 	Finish *SpeechResponseFinish `protobuf:"bytes,7,opt,name=finish,proto3,oneof"`
 }
 
-func (*SpeechResponse_Init) isSpeechResponse_Payload() {}
+func (*SpeechResponse_Init) isSpeechResponse_Kind() {}
 
-func (*SpeechResponse_Eos) isSpeechResponse_Payload() {}
+func (*SpeechResponse_Eos) isSpeechResponse_Kind() {}
 
-func (*SpeechResponse_Status) isSpeechResponse_Payload() {}
+func (*SpeechResponse_Status) isSpeechResponse_Kind() {}
 
-func (*SpeechResponse_KeywordConfirmed) isSpeechResponse_Payload() {}
+func (*SpeechResponse_KeywordConfirmed) isSpeechResponse_Kind() {}
 
-func (*SpeechResponse_TextSoFar) isSpeechResponse_Payload() {}
+func (*SpeechResponse_TextSoFar) isSpeechResponse_Kind() {}
 
-func (*SpeechResponse_Commands) isSpeechResponse_Payload() {}
+func (*SpeechResponse_Commands) isSpeechResponse_Kind() {}
 
-func (*SpeechResponse_Finish) isSpeechResponse_Payload() {}
+func (*SpeechResponse_Finish) isSpeechResponse_Kind() {}
+
+type SpeechResponseFinish_ContinuationAbort struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Reason        string                 `protobuf:"bytes,1,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SpeechResponseFinish_ContinuationAbort) Reset() {
+	*x = SpeechResponseFinish_ContinuationAbort{}
+	mi := &file_speech_speech_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SpeechResponseFinish_ContinuationAbort) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SpeechResponseFinish_ContinuationAbort) ProtoMessage() {}
+
+func (x *SpeechResponseFinish_ContinuationAbort) ProtoReflect() protoreflect.Message {
+	mi := &file_speech_speech_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SpeechResponseFinish_ContinuationAbort.ProtoReflect.Descriptor instead.
+func (*SpeechResponseFinish_ContinuationAbort) Descriptor() ([]byte, []int) {
+	return file_speech_speech_proto_rawDescGZIP(), []int{18, 0}
+}
+
+func (x *SpeechResponseFinish_ContinuationAbort) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
 
 var File_speech_speech_proto protoreflect.FileDescriptor
 
 const file_speech_speech_proto_rawDesc = "" +
 	"\n" +
-	"\x13speech/speech.proto\x12\x0fquasar.as09a.v1\"\a\n" +
-	"\x05Empty\"E\n" +
+	"\x13speech/speech.proto\x12!vk.voice.grpc.front.v1.api.phrase\"\a\n" +
+	"\x05Empty\"\x91\x01\n" +
+	"\fAudioOptions\x12N\n" +
+	"\x06format\x18\x01 \x01(\x0e26.vk.voice.grpc.front.v1.api.phrase.AudioOptions.FormatR\x06format\"1\n" +
+	"\x06Format\x12\x0f\n" +
+	"\vUNSPECIFIED\x10\x00\x12\b\n" +
+	"\x04WAVE\x10\x01\x12\f\n" +
+	"\bOGG_OPUS\x10\x02\"3\n" +
+	"\x03QoS\x12,\n" +
+	"\x12status_interval_ms\x18\x01 \x01(\x05R\x10statusIntervalMs\"\"\n" +
+	"\fCapabilities\x12\x12\n" +
+	"\x04json\x18\x01 \x01(\fR\x04json\"P\n" +
+	"\x06Device\x12\x16\n" +
+	"\x06serial\x18\x01 \x01(\tR\x06serial\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\x12\x14\n" +
+	"\x05brand\x18\x03 \x01(\tR\x05brand\" \n" +
+	"\aSpeaker\x12\x15\n" +
+	"\x06mic_on\x18\x04 \x01(\bR\x05micOn\"[\n" +
+	"\bPlatform\x12O\n" +
+	"\rcapsula_state\x18\x03 \x01(\v2*.vk.voice.grpc.front.v1.api.phrase.SpeakerR\fcapsulaState\"J\n" +
+	"\x05State\x12A\n" +
+	"\x05state\x18\x01 \x01(\v2+.vk.voice.grpc.front.v1.api.phrase.PlatformR\x05state\"\xcd\x02\n" +
+	"\x06Client\x12S\n" +
+	"\fcapabilities\x18\x01 \x01(\v2/.vk.voice.grpc.front.v1.api.phrase.CapabilitiesR\fcapabilities\x12>\n" +
+	"\x05state\x18\x02 \x01(\v2(.vk.voice.grpc.front.v1.api.phrase.StateR\x05state\x12\x1a\n" +
+	"\btimezone\x18\x04 \x01(\tR\btimezone\x12'\n" +
+	"\x0factivation_type\x18\b \x01(\tR\x0eactivationType\x12\x1d\n" +
+	"\n" +
+	"safe_modes\x18\v \x01(\x05R\tsafeModes\x12J\n" +
+	"\vdevice_info\x18\f \x01(\v2).vk.voice.grpc.front.v1.api.phrase.DeviceR\n" +
+	"deviceInfo\"H\n" +
+	"\aKeyword\x12=\n" +
+	"\x05no_kw\x18\x04 \x01(\v2(.vk.voice.grpc.front.v1.api.phrase.EmptyR\x04noKw\"\xdc\x03\n" +
+	"\x11SpeechRequestInit\x12T\n" +
+	"\raudio_options\x18\x01 \x01(\v2/.vk.voice.grpc.front.v1.api.phrase.AudioOptionsR\faudioOptions\x12G\n" +
+	"\vqos_options\x18\x02 \x01(\v2&.vk.voice.grpc.front.v1.api.phrase.QoSR\n" +
+	"qosOptions\x12P\n" +
+	"\x0eclient_options\x18\x03 \x01(\v2).vk.voice.grpc.front.v1.api.phrase.ClientR\rclientOptions\x12M\n" +
+	"\x04mode\x18\x04 \x01(\x0e29.vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit.ModeR\x04mode\x12S\n" +
+	"\x0fkeyword_options\x18\x06 \x01(\v2*.vk.voice.grpc.front.v1.api.phrase.KeywordR\x0ekeywordOptions\"2\n" +
+	"\x04Mode\x12\x0f\n" +
+	"\vUNSPECIFIED\x10\x00\x12\v\n" +
+	"\aGENERAL\x10\x01\x12\f\n" +
+	"\bFLOWMODE\x10\x02\"E\n" +
 	"\x12SpeechRequestChunk\x12\x1b\n" +
 	"\tchunk_num\x18\x01 \x01(\x05R\bchunkNum\x12\x12\n" +
 	"\x04data\x18\x02 \x01(\fR\x04data\",\n" +
 	"\x12SpeechRequestAbort\x12\x16\n" +
-	"\x06reason\x18\x01 \x01(\tR\x06reason\"\xf4\x01\n" +
-	"\rSpeechRequest\x12,\n" +
-	"\x04init\x18\x01 \x01(\v2\x16.quasar.as09a.v1.EmptyH\x00R\x04init\x12;\n" +
-	"\x05chunk\x18\x03 \x01(\v2#.quasar.as09a.v1.SpeechRequestChunkH\x00R\x05chunk\x12*\n" +
-	"\x03eos\x18\x04 \x01(\v2\x16.quasar.as09a.v1.EmptyH\x00R\x03eos\x12;\n" +
-	"\x05abort\x18\x05 \x01(\v2#.quasar.as09a.v1.SpeechRequestAbortH\x00R\x05abortB\t\n" +
-	"\apayloadJ\x04\b\x02\x10\x03\"1\n" +
+	"\x06reason\x18\x01 \x01(\tR\x06reason\"\xc5\x02\n" +
+	"\rSpeechRequest\x12J\n" +
+	"\x04init\x18\x01 \x01(\v24.vk.voice.grpc.front.v1.api.phrase.SpeechRequestInitH\x00R\x04init\x12M\n" +
+	"\x05chunk\x18\x03 \x01(\v25.vk.voice.grpc.front.v1.api.phrase.SpeechRequestChunkH\x00R\x05chunk\x12<\n" +
+	"\x03eos\x18\x04 \x01(\v2(.vk.voice.grpc.front.v1.api.phrase.EmptyH\x00R\x03eos\x12M\n" +
+	"\x05abort\x18\x05 \x01(\v25.vk.voice.grpc.front.v1.api.phrase.SpeechRequestAbortH\x00R\x05abortB\x06\n" +
+	"\x04kindJ\x04\b\x02\x10\x03\"\xaa\x01\n" +
+	"\vResponseQoS\x12/\n" +
+	"\x14chunk_length_ms_hint\x18\x01 \x01(\x05R\x11chunkLengthMsHint\x12,\n" +
+	"\x12status_interval_ms\x18\x02 \x01(\x05R\x10statusIntervalMs\x12<\n" +
+	"\x1achunks_overflow_acceptable\x18\x03 \x01(\bR\x18chunksOverflowAcceptable\"s\n" +
 	"\x12SpeechResponseInit\x12\x1b\n" +
-	"\tphrase_id\x18\x01 \x01(\tR\bphraseId\"-\n" +
+	"\tphrase_id\x18\x01 \x01(\tR\bphraseId\x12@\n" +
+	"\x03qos\x18\x02 \x01(\v2..vk.voice.grpc.front.v1.api.phrase.ResponseQoSR\x03qos\"\xc4\x01\n" +
+	"\x14SpeechResponseStatus\x12'\n" +
+	"\x0fchunks_received\x18\x01 \x01(\x05R\x0echunksReceived\x12*\n" +
+	"\x11audio_received_ms\x18\x02 \x01(\x05R\x0faudioReceivedMs\x128\n" +
+	"\x19last_chunk_received_ts_ms\x18\x03 \x01(\x03R\x15lastChunkReceivedTsMs\x12\x1d\n" +
+	"\n" +
+	"status_num\x18\x04 \x01(\x05R\tstatusNum\"-\n" +
 	"\x17SpeechResponseTextSoFar\x12\x12\n" +
-	"\x04text\x18\x01 \x01(\tR\x04text\"\xc3\x01\n" +
-	"\x14SpeechResponseFinish\x12;\n" +
-	"\x05abort\x18\x01 \x01(\v2#.quasar.as09a.v1.SpeechRequestAbortH\x00R\x05abort\x12,\n" +
-	"\x04noop\x18\x02 \x01(\v2\x16.quasar.as09a.v1.EmptyH\x00R\x04noop\x120\n" +
-	"\x06result\x18\x03 \x01(\v2\x16.quasar.as09a.v1.EmptyH\x00R\x06resultB\x0e\n" +
-	"\fcontinuation\"\xdc\x03\n" +
-	"\x0eSpeechResponse\x129\n" +
-	"\x04init\x18\x01 \x01(\v2#.quasar.as09a.v1.SpeechResponseInitH\x00R\x04init\x12*\n" +
-	"\x03eos\x18\x02 \x01(\v2\x16.quasar.as09a.v1.EmptyH\x00R\x03eos\x120\n" +
-	"\x06status\x18\x03 \x01(\v2\x16.quasar.as09a.v1.EmptyH\x00R\x06status\x12E\n" +
-	"\x11keyword_confirmed\x18\x04 \x01(\v2\x16.quasar.as09a.v1.EmptyH\x00R\x10keywordConfirmed\x12J\n" +
-	"\vtext_so_far\x18\x05 \x01(\v2(.quasar.as09a.v1.SpeechResponseTextSoFarH\x00R\ttextSoFar\x124\n" +
-	"\bcommands\x18\x06 \x01(\v2\x16.quasar.as09a.v1.EmptyH\x00R\bcommands\x12?\n" +
-	"\x06finish\x18\a \x01(\v2%.quasar.as09a.v1.SpeechResponseFinishH\x00R\x06finish\x12\x1c\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\"\xba\x02\n" +
+	"\x14SpeechResponseFinish\x12a\n" +
+	"\x05abort\x18\x01 \x01(\v2I.vk.voice.grpc.front.v1.api.phrase.SpeechResponseFinish.ContinuationAbortH\x00R\x05abort\x12>\n" +
+	"\x04noop\x18\x02 \x01(\v2(.vk.voice.grpc.front.v1.api.phrase.EmptyH\x00R\x04noop\x12B\n" +
+	"\x06result\x18\x03 \x01(\v2(.vk.voice.grpc.front.v1.api.phrase.EmptyH\x00R\x06result\x1a+\n" +
+	"\x11ContinuationAbort\x12\x16\n" +
+	"\x06reason\x18\x01 \x01(\tR\x06reasonB\x0e\n" +
+	"\fcontinuation\"\xe6\x04\n" +
+	"\x0eSpeechResponse\x12K\n" +
+	"\x04init\x18\x01 \x01(\v25.vk.voice.grpc.front.v1.api.phrase.SpeechResponseInitH\x00R\x04init\x12<\n" +
+	"\x03eos\x18\x02 \x01(\v2(.vk.voice.grpc.front.v1.api.phrase.EmptyH\x00R\x03eos\x12Q\n" +
+	"\x06status\x18\x03 \x01(\v27.vk.voice.grpc.front.v1.api.phrase.SpeechResponseStatusH\x00R\x06status\x12W\n" +
+	"\x11keyword_confirmed\x18\x04 \x01(\v2(.vk.voice.grpc.front.v1.api.phrase.EmptyH\x00R\x10keywordConfirmed\x12\\\n" +
+	"\vtext_so_far\x18\x05 \x01(\v2:.vk.voice.grpc.front.v1.api.phrase.SpeechResponseTextSoFarH\x00R\ttextSoFar\x12F\n" +
+	"\bcommands\x18\x06 \x01(\v2(.vk.voice.grpc.front.v1.api.phrase.EmptyH\x00R\bcommands\x12Q\n" +
+	"\x06finish\x18\a \x01(\v27.vk.voice.grpc.front.v1.api.phrase.SpeechResponseFinishH\x00R\x06finish\x12\x1c\n" +
 	"\n" +
-	"send_ts_ms\x18\b \x01(\x03R\bsendTsMsB\t\n" +
-	"\apayload2[\n" +
-	"\n" +
-	"Recognizer\x12M\n" +
-	"\x06Speech\x12\x1e.quasar.as09a.v1.SpeechRequest\x1a\x1f.quasar.as09a.v1.SpeechResponse(\x010\x01BCZAgithub.com/skrashevich/quasar-bridge-plugins/plugins/as09a/speechb\x06proto3"
+	"send_ts_ms\x18\b \x01(\x03R\bsendTsMsB\x06\n" +
+	"\x04kindBCZAgithub.com/skrashevich/quasar-bridge-plugins/plugins/as09a/speechb\x06proto3"
 
 var (
 	file_speech_speech_proto_rawDescOnce sync.Once
@@ -676,39 +1537,66 @@ func file_speech_speech_proto_rawDescGZIP() []byte {
 	return file_speech_speech_proto_rawDescData
 }
 
-var file_speech_speech_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_speech_speech_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_speech_speech_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_speech_speech_proto_goTypes = []any{
-	(*Empty)(nil),                   // 0: quasar.as09a.v1.Empty
-	(*SpeechRequestChunk)(nil),      // 1: quasar.as09a.v1.SpeechRequestChunk
-	(*SpeechRequestAbort)(nil),      // 2: quasar.as09a.v1.SpeechRequestAbort
-	(*SpeechRequest)(nil),           // 3: quasar.as09a.v1.SpeechRequest
-	(*SpeechResponseInit)(nil),      // 4: quasar.as09a.v1.SpeechResponseInit
-	(*SpeechResponseTextSoFar)(nil), // 5: quasar.as09a.v1.SpeechResponseTextSoFar
-	(*SpeechResponseFinish)(nil),    // 6: quasar.as09a.v1.SpeechResponseFinish
-	(*SpeechResponse)(nil),          // 7: quasar.as09a.v1.SpeechResponse
+	(AudioOptions_Format)(0),                       // 0: vk.voice.grpc.front.v1.api.phrase.AudioOptions.Format
+	(SpeechRequestInit_Mode)(0),                    // 1: vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit.Mode
+	(*Empty)(nil),                                  // 2: vk.voice.grpc.front.v1.api.phrase.Empty
+	(*AudioOptions)(nil),                           // 3: vk.voice.grpc.front.v1.api.phrase.AudioOptions
+	(*QoS)(nil),                                    // 4: vk.voice.grpc.front.v1.api.phrase.QoS
+	(*Capabilities)(nil),                           // 5: vk.voice.grpc.front.v1.api.phrase.Capabilities
+	(*Device)(nil),                                 // 6: vk.voice.grpc.front.v1.api.phrase.Device
+	(*Speaker)(nil),                                // 7: vk.voice.grpc.front.v1.api.phrase.Speaker
+	(*Platform)(nil),                               // 8: vk.voice.grpc.front.v1.api.phrase.Platform
+	(*State)(nil),                                  // 9: vk.voice.grpc.front.v1.api.phrase.State
+	(*Client)(nil),                                 // 10: vk.voice.grpc.front.v1.api.phrase.Client
+	(*Keyword)(nil),                                // 11: vk.voice.grpc.front.v1.api.phrase.Keyword
+	(*SpeechRequestInit)(nil),                      // 12: vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit
+	(*SpeechRequestChunk)(nil),                     // 13: vk.voice.grpc.front.v1.api.phrase.SpeechRequestChunk
+	(*SpeechRequestAbort)(nil),                     // 14: vk.voice.grpc.front.v1.api.phrase.SpeechRequestAbort
+	(*SpeechRequest)(nil),                          // 15: vk.voice.grpc.front.v1.api.phrase.SpeechRequest
+	(*ResponseQoS)(nil),                            // 16: vk.voice.grpc.front.v1.api.phrase.ResponseQoS
+	(*SpeechResponseInit)(nil),                     // 17: vk.voice.grpc.front.v1.api.phrase.SpeechResponseInit
+	(*SpeechResponseStatus)(nil),                   // 18: vk.voice.grpc.front.v1.api.phrase.SpeechResponseStatus
+	(*SpeechResponseTextSoFar)(nil),                // 19: vk.voice.grpc.front.v1.api.phrase.SpeechResponseTextSoFar
+	(*SpeechResponseFinish)(nil),                   // 20: vk.voice.grpc.front.v1.api.phrase.SpeechResponseFinish
+	(*SpeechResponse)(nil),                         // 21: vk.voice.grpc.front.v1.api.phrase.SpeechResponse
+	(*SpeechResponseFinish_ContinuationAbort)(nil), // 22: vk.voice.grpc.front.v1.api.phrase.SpeechResponseFinish.ContinuationAbort
 }
 var file_speech_speech_proto_depIdxs = []int32{
-	0,  // 0: quasar.as09a.v1.SpeechRequest.init:type_name -> quasar.as09a.v1.Empty
-	1,  // 1: quasar.as09a.v1.SpeechRequest.chunk:type_name -> quasar.as09a.v1.SpeechRequestChunk
-	0,  // 2: quasar.as09a.v1.SpeechRequest.eos:type_name -> quasar.as09a.v1.Empty
-	2,  // 3: quasar.as09a.v1.SpeechRequest.abort:type_name -> quasar.as09a.v1.SpeechRequestAbort
-	2,  // 4: quasar.as09a.v1.SpeechResponseFinish.abort:type_name -> quasar.as09a.v1.SpeechRequestAbort
-	0,  // 5: quasar.as09a.v1.SpeechResponseFinish.noop:type_name -> quasar.as09a.v1.Empty
-	0,  // 6: quasar.as09a.v1.SpeechResponseFinish.result:type_name -> quasar.as09a.v1.Empty
-	4,  // 7: quasar.as09a.v1.SpeechResponse.init:type_name -> quasar.as09a.v1.SpeechResponseInit
-	0,  // 8: quasar.as09a.v1.SpeechResponse.eos:type_name -> quasar.as09a.v1.Empty
-	0,  // 9: quasar.as09a.v1.SpeechResponse.status:type_name -> quasar.as09a.v1.Empty
-	0,  // 10: quasar.as09a.v1.SpeechResponse.keyword_confirmed:type_name -> quasar.as09a.v1.Empty
-	5,  // 11: quasar.as09a.v1.SpeechResponse.text_so_far:type_name -> quasar.as09a.v1.SpeechResponseTextSoFar
-	0,  // 12: quasar.as09a.v1.SpeechResponse.commands:type_name -> quasar.as09a.v1.Empty
-	6,  // 13: quasar.as09a.v1.SpeechResponse.finish:type_name -> quasar.as09a.v1.SpeechResponseFinish
-	3,  // 14: quasar.as09a.v1.Recognizer.Speech:input_type -> quasar.as09a.v1.SpeechRequest
-	7,  // 15: quasar.as09a.v1.Recognizer.Speech:output_type -> quasar.as09a.v1.SpeechResponse
-	15, // [15:16] is the sub-list for method output_type
-	14, // [14:15] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	0,  // 0: vk.voice.grpc.front.v1.api.phrase.AudioOptions.format:type_name -> vk.voice.grpc.front.v1.api.phrase.AudioOptions.Format
+	7,  // 1: vk.voice.grpc.front.v1.api.phrase.Platform.capsula_state:type_name -> vk.voice.grpc.front.v1.api.phrase.Speaker
+	8,  // 2: vk.voice.grpc.front.v1.api.phrase.State.state:type_name -> vk.voice.grpc.front.v1.api.phrase.Platform
+	5,  // 3: vk.voice.grpc.front.v1.api.phrase.Client.capabilities:type_name -> vk.voice.grpc.front.v1.api.phrase.Capabilities
+	9,  // 4: vk.voice.grpc.front.v1.api.phrase.Client.state:type_name -> vk.voice.grpc.front.v1.api.phrase.State
+	6,  // 5: vk.voice.grpc.front.v1.api.phrase.Client.device_info:type_name -> vk.voice.grpc.front.v1.api.phrase.Device
+	2,  // 6: vk.voice.grpc.front.v1.api.phrase.Keyword.no_kw:type_name -> vk.voice.grpc.front.v1.api.phrase.Empty
+	3,  // 7: vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit.audio_options:type_name -> vk.voice.grpc.front.v1.api.phrase.AudioOptions
+	4,  // 8: vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit.qos_options:type_name -> vk.voice.grpc.front.v1.api.phrase.QoS
+	10, // 9: vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit.client_options:type_name -> vk.voice.grpc.front.v1.api.phrase.Client
+	1,  // 10: vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit.mode:type_name -> vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit.Mode
+	11, // 11: vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit.keyword_options:type_name -> vk.voice.grpc.front.v1.api.phrase.Keyword
+	12, // 12: vk.voice.grpc.front.v1.api.phrase.SpeechRequest.init:type_name -> vk.voice.grpc.front.v1.api.phrase.SpeechRequestInit
+	13, // 13: vk.voice.grpc.front.v1.api.phrase.SpeechRequest.chunk:type_name -> vk.voice.grpc.front.v1.api.phrase.SpeechRequestChunk
+	2,  // 14: vk.voice.grpc.front.v1.api.phrase.SpeechRequest.eos:type_name -> vk.voice.grpc.front.v1.api.phrase.Empty
+	14, // 15: vk.voice.grpc.front.v1.api.phrase.SpeechRequest.abort:type_name -> vk.voice.grpc.front.v1.api.phrase.SpeechRequestAbort
+	16, // 16: vk.voice.grpc.front.v1.api.phrase.SpeechResponseInit.qos:type_name -> vk.voice.grpc.front.v1.api.phrase.ResponseQoS
+	22, // 17: vk.voice.grpc.front.v1.api.phrase.SpeechResponseFinish.abort:type_name -> vk.voice.grpc.front.v1.api.phrase.SpeechResponseFinish.ContinuationAbort
+	2,  // 18: vk.voice.grpc.front.v1.api.phrase.SpeechResponseFinish.noop:type_name -> vk.voice.grpc.front.v1.api.phrase.Empty
+	2,  // 19: vk.voice.grpc.front.v1.api.phrase.SpeechResponseFinish.result:type_name -> vk.voice.grpc.front.v1.api.phrase.Empty
+	17, // 20: vk.voice.grpc.front.v1.api.phrase.SpeechResponse.init:type_name -> vk.voice.grpc.front.v1.api.phrase.SpeechResponseInit
+	2,  // 21: vk.voice.grpc.front.v1.api.phrase.SpeechResponse.eos:type_name -> vk.voice.grpc.front.v1.api.phrase.Empty
+	18, // 22: vk.voice.grpc.front.v1.api.phrase.SpeechResponse.status:type_name -> vk.voice.grpc.front.v1.api.phrase.SpeechResponseStatus
+	2,  // 23: vk.voice.grpc.front.v1.api.phrase.SpeechResponse.keyword_confirmed:type_name -> vk.voice.grpc.front.v1.api.phrase.Empty
+	19, // 24: vk.voice.grpc.front.v1.api.phrase.SpeechResponse.text_so_far:type_name -> vk.voice.grpc.front.v1.api.phrase.SpeechResponseTextSoFar
+	2,  // 25: vk.voice.grpc.front.v1.api.phrase.SpeechResponse.commands:type_name -> vk.voice.grpc.front.v1.api.phrase.Empty
+	20, // 26: vk.voice.grpc.front.v1.api.phrase.SpeechResponse.finish:type_name -> vk.voice.grpc.front.v1.api.phrase.SpeechResponseFinish
+	27, // [27:27] is the sub-list for method output_type
+	27, // [27:27] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_speech_speech_proto_init() }
@@ -716,18 +1604,18 @@ func file_speech_speech_proto_init() {
 	if File_speech_speech_proto != nil {
 		return
 	}
-	file_speech_speech_proto_msgTypes[3].OneofWrappers = []any{
+	file_speech_speech_proto_msgTypes[13].OneofWrappers = []any{
 		(*SpeechRequest_Init)(nil),
 		(*SpeechRequest_Chunk)(nil),
 		(*SpeechRequest_Eos)(nil),
 		(*SpeechRequest_Abort)(nil),
 	}
-	file_speech_speech_proto_msgTypes[6].OneofWrappers = []any{
+	file_speech_speech_proto_msgTypes[18].OneofWrappers = []any{
 		(*SpeechResponseFinish_Abort)(nil),
 		(*SpeechResponseFinish_Noop)(nil),
 		(*SpeechResponseFinish_Result)(nil),
 	}
-	file_speech_speech_proto_msgTypes[7].OneofWrappers = []any{
+	file_speech_speech_proto_msgTypes[19].OneofWrappers = []any{
 		(*SpeechResponse_Init)(nil),
 		(*SpeechResponse_Eos)(nil),
 		(*SpeechResponse_Status)(nil),
@@ -741,13 +1629,14 @@ func file_speech_speech_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_speech_speech_proto_rawDesc), len(file_speech_speech_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   8,
+			NumEnums:      2,
+			NumMessages:   21,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   0,
 		},
 		GoTypes:           file_speech_speech_proto_goTypes,
 		DependencyIndexes: file_speech_speech_proto_depIdxs,
+		EnumInfos:         file_speech_speech_proto_enumTypes,
 		MessageInfos:      file_speech_speech_proto_msgTypes,
 	}.Build()
 	File_speech_speech_proto = out.File

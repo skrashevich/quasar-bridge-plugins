@@ -39,11 +39,12 @@ type wireTurn struct {
 	chunks []*wirePart
 	size   int
 	remote atomic.Pointer[string]
+	speech chan wireResult
 	result chan wireResult
 }
 
 func newWireTurn(first *wirePart) *wireTurn {
-	return &wireTurn{start: first, size: first.size(), result: make(chan wireResult)}
+	return &wireTurn{start: first, size: first.size(), result: make(chan wireResult), speech: make(chan wireResult)}
 }
 func (t *wireTurn) canAdd(part *wirePart) bool { return t.size+part.size() <= 3<<20 }
 func (t *wireTurn) add(part *wirePart)         { t.chunks = append(t.chunks, part); t.size += part.size() }

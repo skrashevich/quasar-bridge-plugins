@@ -21,6 +21,7 @@ type request struct {
 	Event  string `json:"event"`
 	Config Config `json:"config"`
 	Player struct {
+		CanResume bool   `json:"can_resume"`
 		Available bool   `json:"available"`
 		Replaced  bool   `json:"replaced"`
 		Offset    *int64 `json:"offset_ms"`

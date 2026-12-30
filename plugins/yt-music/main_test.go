@@ -20,6 +20,18 @@ func fakePanel(t *testing.T, handler http.HandlerFunc) *panel {
 
 const playing = `{"state":{"status":"playing","index":0,"queue":[{"title":"Тест","artists":"Группа"}]}}`
 
+func TestPlaybackErrorAfterPlay(t *testing.T) {
+	p := fakePanel(t, func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"state":{"status":"error","error":"private upstream details"}}`)
+	})
+	res := p.handle(request{Method: "status"})
+	if res.Status["player"] != "Ошибка воспроизведения" || res.Status["playback_state"] != "error" ||
+		res.Status["connected"] != false || res.Status["state"] != "running" ||
+		res.Message == "" || strings.Contains(fmt.Sprint(res), "private upstream details") {
+		t.Fatalf("unexpected error status: %+v", res)
+	}
+}
+
 func TestActions(t *testing.T) {
 	for _, tc := range []struct {
 		action, text string
@@ -28,6 +40,7 @@ func TestActions(t *testing.T) {
 		answer       string
 	}{
 		{"play", "Ютуб включи Вечерний джаз", false, command{"play", "Вечерний джаз"}, "Включаю Группа — Тест."},
+		{"play", "YouTube, включи белый шум для сна.", false, command{"play", "белый шум для сна."}, "Включаю Группа — Тест."},
 		{"play", "YouTube поставь Тест & №2!", false, command{"play", "Тест & №2"}, "Включаю Группа — Тест."},
 		{"likes", "", false, command{"play", "мои лайки"}, "Включаю Группа — Тест."},
 		{"recommendations", "", false, command{Action: "recommendations"}, "Включаю Группа — Тест."},

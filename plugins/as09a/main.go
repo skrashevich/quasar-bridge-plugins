@@ -86,12 +86,14 @@ func (s *routeState) set(v string) { s.label.Store(v) }
 func (s *routeState) get() string  { v, _ := s.label.Load().(string); return v }
 
 func (c settings) validate(hasAgent bool) (bool, error) {
-	_, _, sttPort, err := captureProfile(c.Capture)
-	if err != nil {
-		return false, errors.New("Неизвестный профиль распознавания.")
-	}
-	if sttPort != 0 && (c.Token != "" && c.Port == sttPort || c.Native != "off" && c.Native != "" && c.Native != "firmware" && c.Native != "local" && c.NativePort == sttPort || c.MediaPort == sttPort || c.TTSPort == sttPort) {
-		return false, errors.New("Порт распознавания занят другим сервисом адаптера.")
+	switch c.Capture {
+	case "", "auto", "xiaomi":
+	case "marusia":
+		if c.Client != "stock" {
+			return false, errors.New("Для STT Маруси нужен штатный клиент stock.")
+		}
+	default:
+		return false, errors.New("Неизвестный профиль распознавания. Выберите auto, xiaomi или marusia.")
 	}
 	if c.Client == "stock" {
 		if !hasAgent || loadIdentity == nil {
@@ -265,15 +267,14 @@ func service(ctx context.Context, in io.Reader, out io.Writer, open func() (net.
 					}
 					b.device.clock.load(dir)
 				}
-				b.capture, b.recognize, _, _ = captureProfile(cfg.Capture)
-				if b.recognize == nil {
-					b.recognitionStatus.Store("Bridge")
-				} else {
-					b.recognitionStatus.Store(cfg.Capture)
-				}
+				b.capture = cfg.Capture == "xiaomi"
 				if cfg.Client == "stock" {
 					route.stock.Store(true)
 					b.stock = &stockRoute{stats: &route}
+					if cfg.Capture == "marusia" {
+						b.recognize = b.stock.recognize
+						b.recognitionStatus.Store("Маруся · Voice Front")
+					}
 				} else if cfg.Native == "local" {
 					b.localCommands = true
 					b.offset = cfg.AlarmZone
@@ -374,6 +375,9 @@ func firmwareHandler(b *backend, key string, online *atomic.Int32) http.Handler 
 func onDevice(ctx context.Context, b *backend, route *routeState) error {
 	if b.stock != nil && !b.nativeGranted {
 		return errors.New("Маруся • для stock разрешите native в настройках плагина.")
+	}
+	if b.recognize != nil && !b.commitGranted {
+		return errors.New("Для STT Маруси обновите Bridge до версии с поддержкой route.commit и разрешите микрофон.")
 	}
 	if manageClient == nil {
 		return errors.New("Управление клиентом доступно на Linux ARM64.")

@@ -1,43 +1,77 @@
 syntax = "proto3";
-package quasar.as09a.v1;
+package vk.voice.grpc.front.v1.api.phrase;
 option go_package = "github.com/skrashevich/quasar-bridge-plugins/plugins/as09a/speech";
 
-// Our ASR-only RPC. The field numbers of the supported messages follow the
-// Voice Front v1 phrase descriptors. No vendor RPC or authentication implied.
-// Init acknowledges the PCM S16LE, 16 kHz, mono contract before any audio.
-// Request EOS seals the audio. Response EOS seals the latest hypothesis.
-// No commands are permitted. Finish.abort plus clean EOF confirms disposal.
-service Recognizer {
-  rpc Speech(stream SpeechRequest) returns (stream SpeechResponse);
-}
+// Wire subset of Voice Front v1. Unused nested options are omitted.
+// See README for the descriptor source and limits of the observations.
 message Empty {}
+message AudioOptions {
+  enum Format { UNSPECIFIED = 0; WAVE = 1; OGG_OPUS = 2; }
+  Format format = 1;
+}
+message QoS { int32 status_interval_ms = 1; }
+message Capabilities { bytes json = 1; }
+message Device { string serial = 1; string version = 2; string brand = 3; }
+message Speaker { bool mic_on = 4; }
+message Platform { Speaker capsula_state = 3; }
+message State { Platform state = 1; }
+message Client {
+  Capabilities capabilities = 1;
+  State state = 2;
+  string timezone = 4;
+  string activation_type = 8;
+  int32 safe_modes = 11;
+  Device device_info = 12;
+}
+message Keyword { Empty no_kw = 4; }
+message SpeechRequestInit {
+  enum Mode { UNSPECIFIED = 0; GENERAL = 1; FLOWMODE = 2; }
+  AudioOptions audio_options = 1;
+  QoS qos_options = 2;
+  Client client_options = 3;
+  Mode mode = 4;
+  Keyword keyword_options = 6;
+}
 message SpeechRequestChunk { int32 chunk_num = 1; bytes data = 2; }
 message SpeechRequestAbort { string reason = 1; }
 message SpeechRequest {
   reserved 2;
-  oneof payload {
-    Empty init = 1;
+  oneof kind {
+    SpeechRequestInit init = 1;
     SpeechRequestChunk chunk = 3;
     Empty eos = 4;
     SpeechRequestAbort abort = 5;
   }
 }
-message SpeechResponseInit { string phrase_id = 1; }
+message ResponseQoS {
+  int32 chunk_length_ms_hint = 1;
+  int32 status_interval_ms = 2;
+  bool chunks_overflow_acceptable = 3;
+}
+message SpeechResponseInit { string phrase_id = 1; ResponseQoS qos = 2; }
+message SpeechResponseStatus {
+  int32 chunks_received = 1;
+  int32 audio_received_ms = 2;
+  int64 last_chunk_received_ts_ms = 3;
+  int32 status_num = 4;
+}
 message SpeechResponseTextSoFar { string text = 1; }
 message SpeechResponseFinish {
+  message ContinuationAbort { string reason = 1; }
   oneof continuation {
-    SpeechRequestAbort abort = 1;
+    ContinuationAbort abort = 1;
     Empty noop = 2;
     Empty result = 3;
   }
 }
 message SpeechResponse {
-  oneof payload {
+  oneof kind {
     SpeechResponseInit init = 1;
     Empty eos = 2;
-    Empty status = 3;
+    SpeechResponseStatus status = 3;
     Empty keyword_confirmed = 4;
     SpeechResponseTextSoFar text_so_far = 5;
+    // A commands frame precludes local execution. Never interpret its Any values here.
     Empty commands = 6;
     SpeechResponseFinish finish = 7;
   }

@@ -118,7 +118,7 @@ func (p *player) handle(ctx context.Context, req request) response {
 			err = p.event(ctx, req, &res)
 		}
 	default:
-		err = p.execute(ctx, req.command(), req.Player.Available, &res)
+		err = p.execute(ctx, req.command(), req.Player.Available, req.Player.CanResume, &res)
 	}
 	if err != nil {
 		res.Message = failure(err)
@@ -127,7 +127,7 @@ func (p *player) handle(ctx context.Context, req request) response {
 	return res
 }
 
-func (p *player) execute(ctx context.Context, c providerCommand, available bool, res *response) error {
+func (p *player) execute(ctx context.Context, c providerCommand, available, canResume bool, res *response) error {
 	const needPlayer = "Для воспроизведения нужна одна подключённая колонка с поддержкой управления треками."
 	switch c.action {
 	case "":
@@ -253,6 +253,12 @@ func (p *player) execute(ctx context.Context, c providerCommand, available bool,
 	case "resume":
 		if p.state != "paused" {
 			res.Message = "Воспроизведение уже идёт."
+			return nil
+		}
+		if canResume {
+			p.state, p.since = "playing", time.Now()
+			res.Playback = &playback{Command: "resume"}
+			res.Message = "Продолжаю воспроизведение."
 			return nil
 		}
 		offset = p.offset

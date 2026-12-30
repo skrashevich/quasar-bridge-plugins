@@ -1,3 +1,6 @@
 /dist/
 /configure.json
 /as09a
+
+/go.work
+/go.work.sum

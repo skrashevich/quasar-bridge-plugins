@@ -3,5 +3,5 @@
   "id": "as09a",
   "autostart": true,
   "platform": {"endpoints": ["speaker"], "microphone": true, "native": true},
-  "settings": {"client": "stock", "native_mode": "firmware", "delivery": "direct", "capture": "grpc", "token": "", "native_token": ""}
+  "settings": {"client": "stock", "native_mode": "firmware", "delivery": "direct", "capture": "marusia", "token": "", "native_token": ""}
 }

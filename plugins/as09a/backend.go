@@ -14,7 +14,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/skrashevich/quasar-bridge-plugins/plugins/as09a/speech"
 	"github.com/skrashevich/quasar-bridge/pkg/platform/audio"
 )
 
@@ -169,17 +168,28 @@ func (b *backend) answer(w http.ResponseWriter, r *http.Request, p *phrase, poll
 			return
 		}
 		offer := wireResult{r.Context(), r.Method, r.Header.Clone(), partOf(r, data)}
-		select {
-		case p.wire.result <- offer:
-		case <-p.ready:
-		case <-p.cancelled:
-			w.WriteHeader(http.StatusGone)
-			return
-		case <-r.Context().Done():
-			return
-		case <-time.After(24 * time.Second):
-			w.WriteHeader(http.StatusGatewayTimeout)
-			return
+		// A single outstanding poll supplies this turn's credentials to
+		// either the gRPC stream or the legacy HTTP native route.
+		bind := p.wire.speech
+		deadline := time.After(24 * time.Second)
+	rendezvous:
+		for {
+			select {
+			case bind <- offer:
+				bind = nil
+			case p.wire.result <- offer:
+				break rendezvous
+			case <-p.ready:
+				break rendezvous
+			case <-p.cancelled:
+				w.WriteHeader(http.StatusGone)
+				return
+			case <-r.Context().Done():
+				return
+			case <-deadline:
+				w.WriteHeader(http.StatusGatewayTimeout)
+				return
+			}
 		}
 	}
 	wait := 22 * time.Second
@@ -439,4 +449,17 @@ func decode(raw []byte) ([]byte, error) {
 	}
 	return pcm, nil
 }
-func wavHeader(n int) []byte { return speech.WAVHeader(n) }
+func wavHeader(n int) []byte {
+	b := []byte("RIFF....WAVEfmt ....................data....")
+	le := binary.LittleEndian
+	le.PutUint32(b[4:], uint32(n+36))
+	le.PutUint32(b[16:], 16)
+	le.PutUint16(b[20:], 1)
+	le.PutUint16(b[22:], 1)
+	le.PutUint32(b[24:], 16000)
+	le.PutUint32(b[28:], 32000)
+	le.PutUint16(b[32:], 2)
+	le.PutUint16(b[34:], 16)
+	le.PutUint32(b[40:], uint32(n))
+	return b
+}

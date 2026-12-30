@@ -54,6 +54,10 @@ func TestStockConfiguration(t *testing.T) {
 	if managed, err := cfg.validate(true); !managed || err != nil {
 		t.Fatalf("stock rejected: %v", err)
 	}
+	cfg.Capture = "marusia"
+	if managed, err := cfg.validate(true); !managed || err != nil {
+		t.Fatalf("stock Voice Front rejected: %v", err)
+	}
 	if _, err := cfg.validate(false); err == nil {
 		t.Fatal("missing firmware")
 	}
@@ -79,6 +83,24 @@ func TestOwnedFirmwareSocket(t *testing.T) {
 	}{{"0100007F:9A95", "1742", true}, {"0100007F:9A95", "996", false}, {"0100007F:9A94", "1742", false}} {
 		if got := hasSocket(strings.NewReader(row), tc.peer, "0100007F:01BB", map[string]bool{"socket:[" + tc.inode + "]": true}); got != tc.want {
 			t.Fatal("unexpected loopback admission")
+		}
+	}
+}
+
+func TestSerialOutput(t *testing.T) {
+	for line, want := range map[string]string{
+		"SERIAL=X-01_3\n":                    "X-01_3",
+		"SERIAL='X01'":                       "X01",
+		`SERIAL="A01"`:                       "A01",
+		"SERIAL=":                            "",
+		"SERIAL='unclosed":                   "",
+		"SERIAL=X\nOTHER=1":                  "",
+		"SERIAL=$(echo example)":             "",
+		"OTHER=Y":                            "",
+		"SERIAL=" + strings.Repeat("x", 129): "",
+	} {
+		if parseSerial(line) != want {
+			t.Errorf("wrong serial for %q", line)
 		}
 	}
 }

@@ -24,6 +24,7 @@ type phrases struct {
 	upstream          *nativeClient
 	stock             *stockRoute
 	nativeGranted     bool
+	commitGranted     bool
 	pcmDisabled       bool
 	micGranted        bool
 }

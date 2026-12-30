@@ -174,3 +174,18 @@ func TestServiceWithoutAccountOrSpeaker(t *testing.T) {
 		}
 	}
 }
+
+func TestPlatformResumeKeepsTrack(t *testing.T) {
+	p := fixturePlayer(t)
+	p.queue = []Track{{Title: "test", DurationMS: 30000}}
+	p.state = "paused"
+	r := request{Method: "media"}
+	r.Player.Available = true
+	r.Player.CanResume = true
+	r.Player.Offset = new(int64(1234))
+	r.Args.Action = "resume"
+	out := p.handle(t.Context(), r)
+	if out.Playback == nil || out.Playback.Command != "resume" || out.Playback.URL != "" || p.state != "playing" || p.offset != 1234 {
+		t.Fatal(out)
+	}
+}

@@ -1,0 +1,14 @@
+--- a/main.go
++++ b/main.go
+@@ -577 +577,10 @@
+-		case "eos":
++		case "stopped":
++			// Bridge transferred focus. Never retry this source, or
++			// advance the queue as if playback had reached EOF.
++			s.generation++
++			s.player = nil
++			s.state.Status = "stopped"
++			s.state.PositionMS = 0
++			s.state.Error = ""
++			s.saveLocked()
++		case "eos":

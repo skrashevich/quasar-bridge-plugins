@@ -44,7 +44,7 @@ func stockRequest(b *backend, m, path string, data []byte) *httptest.ResponseRec
 	return w
 }
 func TestStockNative(t *testing.T) {
-	for _, tc := range []string{"native", "local", "grpc-native", "grpc-local", "refused", "cancel", "page", "unknown", "no-grant", "early-end", "button"} {
+	for _, tc := range []string{"native", "local", "refused", "cancel", "page", "unknown", "no-grant", "early-end", "button"} {
 		t.Run(tc, func(t *testing.T) {
 			var calls, chunks, results atomic.Int32
 			started := make(chan struct{})
@@ -123,12 +123,6 @@ func TestStockNative(t *testing.T) {
 					t.Error("unexpected request")
 				}
 			})
-			var remoteASR *scriptedASR
-			if strings.HasPrefix(tc, "grpc-") {
-				tc = strings.TrimPrefix(tc, "grpc-")
-				remoteASR = &scriptedASR{mode: "ok", pcm: command}
-				b.recognize = remoteASR.start(t)
-			}
 			h := startPeer(t, b, tc != "no-grant")
 			activation := "keyword"
 			if tc == "button" {
@@ -160,26 +154,19 @@ func TestStockNative(t *testing.T) {
 			}
 			begin := h.read("input.begin")
 			h.send(v1.Response(begin.ID, v1.Result{TurnID: "t", Credits: 64000}))
-			if remoteASR != nil {
-				if begin.Params.Source != "text" || h.read("input.final").Params.Text != "поздоровайся со мной" || !remoteASR.abort.Load() || calls.Load() != 0 {
-					t.Fatal("premature or incorrect STT routing")
+			var pcm []byte
+			for {
+				f, e := v1.Read(h.Conn)
+				if e != nil {
+					t.Fatal(e)
 				}
-			} else {
-				var pcm []byte
-				for {
-					f, e := v1.Read(h.Conn)
-					if e != nil {
-						t.Fatal(e)
-					}
-					if f.Method == "input.end" {
-						break
-					}
-					pcm = append(pcm, f.PCM...)
+				if f.Method == "input.end" {
+					break
 				}
-				if !bytes.Equal(pcm, command) || calls.Load() != 0 {
-					t.Fatal("wrong PCM or early upload")
-				}
-
+				pcm = append(pcm, f.PCM...)
+			}
+			if !bytes.Equal(pcm, command) || calls.Load() != 0 {
+				t.Fatal("wrong PCM or early upload")
 			}
 			p := v1.Params{DeviceID: "dev", TurnID: "t", Text: "transcript"}
 			if tc == "local" {

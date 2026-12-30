@@ -1,0 +1,14 @@
+syntax = "proto3";
+package vk.voice.grpc.front.v1.service;
+option go_package = "github.com/skrashevich/quasar-bridge-plugins/plugins/as09a/speech";
+import "speech/speech.proto";
+import "speech/probe.proto";
+
+service ClientProbe {
+  rpc AuthReady(vk.voice.grpc.front.v1.api.client_probe.AuthReadyRequest)
+    returns (vk.voice.grpc.front.v1.api.client_probe.AuthReadyResponse);
+}
+service Phrase {
+  rpc Speech(stream vk.voice.grpc.front.v1.api.phrase.SpeechRequest)
+    returns (stream vk.voice.grpc.front.v1.api.phrase.SpeechResponse);
+}

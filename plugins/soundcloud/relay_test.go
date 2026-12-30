@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -198,6 +199,29 @@ func TestRelayRejectsHostileURLsAndRedirects(t *testing.T) {
 	}
 	if got := relayGet(r, "GET", "http://bridge.test:8080/soundcloud/unknown?url=https://i1.sndcdn.com/a"); got.Code != 404 {
 		t.Fatal(got.Code)
+	}
+}
+
+func TestRelayLongVODPlaylist(t *testing.T) {
+	const segments = 1800
+	r := newRelayFixture(t, func(w http.ResponseWriter, q *http.Request) {
+		io.WriteString(w, "#EXTM3U\n#EXT-X-MAP:URI=\"init.mp4\"\n")
+		padding := strings.Repeat("s", 650)
+		for i := range segments {
+			fmt.Fprintf(w, "#EXTINF:10,\n%d.m4s?sig=%s\n", i, padding)
+		}
+		io.WriteString(w, "#EXT-X-ENDLIST\n")
+	})
+	m, err := r.Register("", func(context.Context) (string, error) {
+		return "https://cf-hls-media.sndcdn.com/long.m3u8", nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := relayGet(r, "GET", m.URL)
+	body := w.Body.String()
+	if w.Code != http.StatusOK || len(relayLines(body)) != segments || strings.Contains(body, "sig=") {
+		t.Fatalf("long VOD playlist: status=%d segments=%d", w.Code, len(relayLines(body)))
 	}
 }
 

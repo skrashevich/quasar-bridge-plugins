@@ -176,6 +176,14 @@ func (p *panel) handle(req request) response {
 	res.Status["playback_state"] = s.Status
 	res.Status["capabilities"] = []string{"pause", "resume", "stop", "previous", "next", "restart"}
 	res.Status["player"] = map[string]string{"playing": "Воспроизведение", "buffering": "Загрузка", "paused": "Пауза", "stopped": "Остановлен"}[s.Status]
+	// Playback may fail after a successful play command. Do not expose
+	// upstream diagnostics that could contain URLs or account details.
+	if s.Status == "error" {
+		res.Status["player"] = "Ошибка воспроизведения"
+		if method == "status" {
+			res.Message = "YouTube Music не удалось воспроизвести запись."
+		}
+	}
 	if res.Status["player"] == "" {
 		res.Status["player"] = "Нет активного трека"
 	}

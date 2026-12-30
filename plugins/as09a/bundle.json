@@ -1,0 +1,6 @@
+{
+  "linux-arm64@as09a": {"storage": "compressed", "min_memory": 33554432},
+  "linux-arm64": {"storage": "compressed"},
+  "linux-armv7": {"storage": "compressed"},
+  "linux-amd64": {"storage": "compressed"}
+}

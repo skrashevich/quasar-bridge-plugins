@@ -31,11 +31,27 @@ copy_plugin() {
             if [ -f "$src/$file" ]; then cp "$src/$file" "$dest/"; fi
         done
         if [ "$1" = as09a ]; then
-            mkdir -p "$dest/speech" "$dest/cmd/as09a-stt"
+            mkdir -p "$dest/speech"
             cp "$src/speech/"*.go "$src/speech/"*.proto "$dest/speech/"
-            cp "$src/cmd/as09a-stt/"*.go "$dest/cmd/as09a-stt/"
             cp "$src/configure.grpc.json" "$dest/"
+            # A local build can precede the release of the SDK it uses.
+            # Keep the export self-contained without copying the Bridge tree.
+            sdk=${QUASAR_BRIDGE_SOURCE:-}
+            if [ -z "$sdk" ]; then
+                sdk=$(cd "$src" && go list -f '{{.Module.Dir}}' github.com/skrashevich/quasar-bridge/pkg/platform/v1)
+            fi
+            if [ ! -f "$sdk/pkg/platform/v1/player.go" ]; then
+                echo "Set QUASAR_BRIDGE_SOURCE to a Bridge checkout with the player API" >&2
+                exit 1
+            fi
+            mkdir -p "$dest/sdk/pkg/platform/v1" "$dest/sdk/pkg/platform/audio"
+            cp "$sdk/pkg/platform/v1/"*.go "$dest/sdk/pkg/platform/v1/"
+            cp "$sdk/pkg/platform/audio/"*.go "$dest/sdk/pkg/platform/audio/"
+            cp "$sdk/LICENSE" "$dest/sdk/"
+            printf 'module github.com/skrashevich/quasar-bridge\n\ngo 1.27.3\n' >"$dest/sdk/go.mod"
+            (cd "$dest" && GOWORK=off go mod edit -replace github.com/skrashevich/quasar-bridge=./sdk)
         fi
+        if [ "$1" = yt-music ]; then cp -R "$src/helper" "$dest/"; fi
         if [ -f "$src/bundle.json" ]; then
             cp "$root/template/go/bundle.py" "$src/bundle.json" "$dest/"
             for file in "$src/prepare.py" "$src"/*.patch; do
