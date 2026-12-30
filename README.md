@@ -4,14 +4,14 @@
 
 **Программы работают с правами Bridge.** Устанавливайте расширения только из источников, которым доверяете.
 
-[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/814ec6015f251a84057b5870c48786b4445ca572/plugins/catalog/README.md) · [Индекс JSON](catalog-platforms.json) · [Для старых версий](catalog.json)
+[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/bcdb97b9e5fbccdb35c9aabba1d0685144e53b91/plugins/catalog/README.md) · [Индекс JSON](catalog-platforms.json) · [Для старых версий](catalog.json)
 
 ## Плагины для колонки
 
 | Расширение | Экосистемы | Описание | Выпуск |
 | --- | --- | --- | --- |
 | AirPlay | все | Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения. | [1.2.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/airplay-v1.2.1) |
-| Xiaomi AS09A · Маруся | marusia | Локальный адаптер голосового HTTP API Маруси. Экспериментальный профиль Xiaomi Mi Smart Speaker. | [0.2.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/as09a-v0.2.0) |
+| Xiaomi AS09A · Маруся | marusia | Переключает Xiaomi Mi Smart Speaker AS09A VER0201 на Bridge и возвращает Марусю при отключении. | [0.3.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/as09a-v0.3.0) |
 | RuBERT Tiny | все | Локальная классификация русских фраз. Выбирает Алису, языковую модель, умный дом или разрешённую команду. | [1.0.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/rubert-v1.0.0) |
 | SoundCloud | все | Поиск треков, исполнителей, альбомов и плейлистов SoundCloud. Очередь и управление плеером колонки. Личная библиотека доступна после входа. | [1.1.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/soundcloud-v1.1.1) |
 | TinyASR | все | Распознаёт русскую, английскую и украинскую речь на колонке. Модель и детектор конца фразы входят в пакет. | [1.0.4](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/tinyasr-v1.0.4) |

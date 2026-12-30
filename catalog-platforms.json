@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "sequence": 1798598512712,
-  "expires": "2027-01-13T02:41:52.711904244Z",
+  "sequence": 1798609034737,
+  "expires": "2027-01-13T05:37:14.736481705Z",
   "entries": [
     {
       "id": "airplay",
@@ -25,14 +25,14 @@
       ],
       "id": "as09a",
       "name": "Xiaomi AS09A · Маруся",
-      "summary": "Локальный адаптер голосового HTTP API Маруси. Экспериментальный профиль Xiaomi Mi Smart Speaker.",
-      "version": "0.2.0",
+      "summary": "Переключает Xiaomi Mi Smart Speaker AS09A VER0201 на Bridge и возвращает Марусю при отключении.",
+      "version": "0.3.0",
       "repository": "skrashevich/quasar-bridge-plugins",
       "repository_id": 1514731663,
       "owner_id": 15078499,
-      "release_id": 503334357,
-      "tag": "as09a-v0.2.0",
-      "manifest_sha256": "6010170ac152449733ab14130155fd668f25575a7a4368d8a4e6ca84fdd983c0",
+      "release_id": 503476955,
+      "tag": "as09a-v0.3.0",
+      "manifest_sha256": "9c8ff95bb04bae276f034d8e9639591e78be4349f0eb9911de27b274fd766647",
       "targets": [
         "linux-amd64",
         "linux-arm64",
