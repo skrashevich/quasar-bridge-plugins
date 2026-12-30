@@ -2,7 +2,7 @@ module github.com/skrashevich/quasar-bridge/plugin-catalog
 
 go 1.27.3
 
-require github.com/skrashevich/quasar-bridge v0.9.0-beta3.0.20261230180658-614265413f28
+require github.com/skrashevich/quasar-bridge v0.9.0-beta3.0.20261230215817-0d4bf7e8a5bc
 
 require (
 	github.com/coder/websocket v1.8.17 // indirect
