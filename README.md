@@ -4,18 +4,18 @@
 
 **Программы работают с правами Bridge.** Устанавливайте расширения только из источников, которым доверяете.
 
-[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/eba02dd94080b1f1716754d9d2e4242603ed2d37/plugins/catalog/README.md) · [Индекс JSON](catalog-platforms.json) · [Для старых версий](catalog.json)
+[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение](https://github.com/skrashevich/quasar-bridge-plugins/blob/65e1897588d382c6cd708c8132370f06f91685ab/plugins/catalog/README.md) · [Индекс JSON](catalog-platforms.json) · [Для старых версий](catalog.json)
 
 ## Плагины для колонки
 
 | Расширение | Экосистемы | Описание | Выпуск |
 | --- | --- | --- | --- |
-| AirPlay | все | Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения. | [1.2.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/airplay-v1.2.1) |
-| Xiaomi AS09A · Маруся | marusia | Подключает Xiaomi AS09A VER0201 к Bridge. В локальной сессии поддерживает диалог, плеер, объявления, таймер и подсветку. | [0.7.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/as09a-v0.7.0) |
+| AirPlay | все | Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения. | [1.3.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/airplay-v1.3.0) |
+| Xiaomi AS09A · Маруся | marusia | Подключает Xiaomi AS09A VER0201 к Bridge. В локальной сессии поддерживает диалог, плеер, объявления, таймер и подсветку. | [0.9.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/as09a-v0.9.0) |
 | RuBERT Tiny | все | Локальная классификация русских фраз. Выбирает Алису, языковую модель, умный дом или разрешённую команду. | [1.0.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/rubert-v1.0.0) |
-| SoundCloud | все | Поиск треков, исполнителей, альбомов и плейлистов SoundCloud. Очередь и управление плеером колонки. Личная библиотека доступна после входа. | [1.1.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/soundcloud-v1.1.1) |
+| SoundCloud | все | Поиск треков, исполнителей, альбомов и плейлистов SoundCloud. Очередь и управление плеером колонки. Личная библиотека доступна после входа. | [1.2.0](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/soundcloud-v1.2.0) |
 | TinyASR | все | Распознаёт русскую, английскую и украинскую речь на колонке. Модель и детектор конца фразы входят в пакет. | [1.0.4](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/tinyasr-v1.0.4) |
-| YouTube Music | все | Поиск, очередь и управление YouTube Music. В комплект для Станции 2 входит плеер ytm-alice 0.7.8. | [1.1.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/yt-music-v1.1.1) |
+| YouTube Music | все | Поиск, очередь и управление YouTube Music. Встроенный ytm-alice для Станции 2 и Xiaomi AS09A. | [1.2.1](https://github.com/skrashevich/quasar-bridge-plugins/releases/tag/yt-music-v1.2.1) |
 
 ## Примеры для разработчиков
 
