@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "sequence": 1798609034737,
-  "expires": "2027-01-13T05:37:14.736481705Z",
+  "sequence": 1798632303896,
+  "expires": "2027-01-13T12:05:03.895253525Z",
   "entries": [
     {
       "id": "airplay",
@@ -25,14 +25,14 @@
       ],
       "id": "as09a",
       "name": "Xiaomi AS09A · Маруся",
-      "summary": "Переключает Xiaomi Mi Smart Speaker AS09A VER0201 на Bridge и возвращает Марусю при отключении.",
-      "version": "0.3.0",
+      "summary": "Подключает Xiaomi AS09A VER0201 к Bridge. В локальной сессии поддерживает диалог, плеер, объявления, таймер и подсветку.",
+      "version": "0.7.0",
       "repository": "skrashevich/quasar-bridge-plugins",
       "repository_id": 1514731663,
       "owner_id": 15078499,
-      "release_id": 503476955,
-      "tag": "as09a-v0.3.0",
-      "manifest_sha256": "9c8ff95bb04bae276f034d8e9639591e78be4349f0eb9911de27b274fd766647",
+      "release_id": 503870373,
+      "tag": "as09a-v0.7.0",
+      "manifest_sha256": "d2bde28bf1763535b3289027168e62e0b6f48e2d1f8b8f66cbb038ff525e926c",
       "targets": [
         "linux-amd64",
         "linux-arm64",
