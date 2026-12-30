@@ -21,9 +21,13 @@ func main() {
 		var request struct {
 			Method string `json:"method"`
 			Config struct {
-				Delivery string `json:"delivery"`
-				Token    string `json:"token"`
-				Port     int    `json:"port"`
+				Delivery    string `json:"delivery"`
+				Token       string `json:"token"`
+				Port        int    `json:"port"`
+				Capture     string `json:"capture"`
+				Native      string `json:"native_mode"`
+				NativePort  int    `json:"native_port"`
+				NativeToken string `json:"native_token"`
 			} `json:"config"`
 		}
 		if json.Unmarshal(scanner.Bytes(), &request) != nil {
@@ -33,6 +37,11 @@ func main() {
 		case "start":
 			if server == nil {
 				cfg := request.Config
+				native := cfg.Native != "" && cfg.Native != "off"
+				if native && (cfg.Native != "audio" && cfg.Native != "text" || cfg.NativePort < 1024 || cfg.NativePort > 65535 || cfg.NativePort == cfg.Port || cfg.NativeToken == cfg.Token) {
+					fmt.Println(`{"status":{"state":"stopped"},"error":"Проверьте отдельный локальный порт, режим и токен штатного помощника."}`)
+					return
+				}
 				if len(cfg.Token) < 24 || cfg.Port < 1024 || cfg.Port > 65535 {
 					fmt.Println(`{"status":{"state":"stopped"},"error":"Проверьте тестовый токен и порт."}`)
 					return
@@ -46,6 +55,10 @@ func main() {
 					return
 				}
 				backend := newBackend(cfg.Token, cfg.Delivery)
+				backend.capture = cfg.Capture == "xiaomi"
+				if native {
+					backend.upstream = newNative(cfg.NativePort, cfg.NativeToken, cfg.Native)
+				}
 				server = &http.Server{Handler: backend, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 6 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}
 				// Acknowledge the ordinary service startup before negotiating the FD.
 				fmt.Println(`{"status":{"state":"running"}}`)

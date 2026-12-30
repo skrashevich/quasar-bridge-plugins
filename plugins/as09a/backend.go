@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/coder/websocket"
@@ -21,6 +22,7 @@ type backend struct {
 	*phrases
 	token    string
 	delivery string
+	capture  bool
 }
 
 func newBackend(token, delivery string) *backend {
@@ -51,16 +53,15 @@ func (b *backend) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
+	case "POST /phrase/create/event":
+		// Firmware startup/state notifications never constitute speech input.
+		respond(w, map[string]any{"commands": []any{}, "controls": []any{}})
+		return
 	case "POST /ready_check":
 		respond(w, map[string]bool{"ready": true})
 		return
-	case "POST /phrase/create":
-		p := b.create()
-		if p == nil {
-			w.WriteHeader(http.StatusConflict)
-			return
-		}
-		respond(w, map[string]any{"phrase_id": p.id, "status": 1, "chunk_length_hint": 80})
+	case "POST /phrase/create", "POST /phrase/create/0chunk", "POST /phrase/create/text":
+		b.startPhrase(w, r)
 		return
 	}
 	p := b.lookup()
@@ -71,6 +72,13 @@ func (b *backend) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.Method + " " + r.URL.Path {
+	case "POST /phrase/cancel", "POST /phrase/abort":
+		if id == "" {
+			w.WriteHeader(400)
+			return
+		}
+		p.cancel()
+		respond(w, map[string]bool{"cancelled": true})
 	case "POST /phrase/add":
 		if id == "" {
 			w.WriteHeader(http.StatusBadRequest)
@@ -80,6 +88,10 @@ func (b *backend) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "GET /phrase/result", "POST /phrase/result":
 		if id == "" {
 			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		if !b.finish(p) {
+			w.WriteHeader(http.StatusConflict)
 			return
 		}
 		if b.delivery == "paged" {
@@ -94,7 +106,15 @@ func (b *backend) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		b.answer(w, r, p, true)
 	case "GET /stream":
-		if q.Get("stream_id") != p.stream {
+		// Stream IDs are issued only in a completed response. Stale IDs
+		// cannot wait on or complete the next turn.
+		select {
+		case <-p.ready:
+		default:
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		if q.Get("stream_id") == "" {
 			w.WriteHeader(http.StatusNotFound)
 			return
 		}
@@ -130,6 +150,9 @@ func (b *backend) answer(w http.ResponseWriter, r *http.Request, p *phrase, poll
 	}
 	select {
 	case <-p.ready:
+	case <-p.cancelled:
+		w.WriteHeader(410)
+		return
 	case <-r.Context().Done():
 		return
 	case <-time.After(wait):
@@ -140,27 +163,120 @@ func (b *backend) answer(w http.ResponseWriter, r *http.Request, p *phrase, poll
 		w.WriteHeader(http.StatusGatewayTimeout)
 		return
 	}
-	if len(p.result) == 0 || !p.live() {
+	if p.native != nil && p.native.commands == nil {
+		p.once.Do(func() { close(p.fetched) })
+		switch p.native.status {
+		case "unavailable":
+			w.WriteHeader(503)
+		case "refused":
+			w.WriteHeader(403)
+		default:
+			w.WriteHeader(502)
+		}
+		return
+	}
+	if !p.live() || len(p.result) == 0 && p.native == nil {
 		w.WriteHeader(http.StatusServiceUnavailable)
 		return
 	}
 	if r.URL.Path != "/stream" {
 		reply := map[string]any{"commands": []any{map[string]any{"type": "tts", "blocking": true, "stream_id": p.stream}}, "controls": []any{}}
+		if n := p.native; n != nil {
+			reply["commands"] = n.commands
+			reply["controls"] = n.controls
+			reply["asr_text"] = n.heard
+			reply["skill"] = n.skill
+			if len(n.streams) == 0 {
+				p.once.Do(func() { close(p.fetched) })
+			}
+		}
 		if b.delivery == "nested" {
 			reply = map[string]any{"phrase_result": reply}
 		}
 		respond(w, reply)
 		return
 	}
-	header := wavHeader(len(p.result))
+	id := r.URL.Query().Get("stream_id")
+	var pcm []byte
+	if p.native != nil {
+		pcm = p.native.streams[id]
+	} else if id == p.stream {
+		pcm = p.result
+	}
+	if len(pcm) == 0 {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+	header := wavHeader(len(pcm))
 	w.Header().Set("Content-Type", "audio/wav")
-	w.Header().Set("Content-Length", strconv.Itoa(len(header)+len(p.result)))
+	w.Header().Set("Content-Length", strconv.Itoa(len(header)+len(pcm)))
 	if n, err := w.Write(header); err != nil || n != len(header) {
 		return
 	}
-	if n, err := w.Write(p.result); err == nil && n == len(p.result) {
+	if n, err := w.Write(pcm); err == nil && n == len(pcm) && (p.native == nil || id == p.native.last) {
 		p.once.Do(func() { close(p.fetched) })
 	}
+}
+
+func endOfInput(r *http.Request) bool {
+	q := r.URL.Query()
+	return q.Get("last") == "1" || q.Get("last") == "true" || q.Get("status") == "END_OF_PHRASE" || q.Get("status") == "4"
+}
+
+func (b *backend) startPhrase(w http.ResponseWriter, r *http.Request) {
+	if b.pcmDisabled && r.URL.Path != "/phrase/create/text" {
+		w.WriteHeader(http.StatusForbidden)
+		return
+	}
+	q := r.URL.Query()
+	var text string
+	var initial []byte
+	switch r.URL.Path {
+	case "/phrase/create/text":
+		text = q.Get("text")
+		if text == "" {
+			var body struct {
+				Text string `json:"text"`
+			}
+			if json.UnmarshalRead(http.MaxBytesReader(w, r.Body, 64<<10), &body) != nil {
+				w.WriteHeader(400)
+				return
+			}
+			text = body.Text
+		}
+		text = strings.TrimSpace(text)
+		if text == "" || len(text) > 16000 || strings.ContainsRune(text, 0) {
+			w.WriteHeader(400)
+			return
+		}
+	case "/phrase/create/0chunk":
+		var err error
+		initial, err = io.ReadAll(http.MaxBytesReader(w, r.Body, 128<<10))
+		if err != nil {
+			w.WriteHeader(413)
+			return
+		}
+	}
+	activation := q.Get("activation_type")
+	keyword := activation == "keyword"
+	p := b.open(b.capture || keyword || activation == "button" || activation == "touch", keyword, text)
+	if p == nil {
+		w.WriteHeader(http.StatusConflict)
+		return
+	}
+	status := 1
+	if len(initial) > 0 {
+		n := b.submit(p, 0, initial, endOfInput(r))
+		if n <= 0 {
+			p.cancel()
+			w.WriteHeader(400)
+			return
+		}
+		if n == 4 || n == 6 {
+			status = n
+		}
+	}
+	respond(w, map[string]any{"phrase_id": p.id, "status": status, "chunk_length_hint": 80})
 }
 
 func (b *backend) add(w http.ResponseWriter, r *http.Request, p *phrase) {
@@ -170,25 +286,25 @@ func (b *backend) add(w http.ResponseWriter, r *http.Request, p *phrase) {
 		return
 	}
 	q := r.URL.Query()
-	n, err := strconv.Atoi(q.Get("chunk_num"))
-	if err != nil || n < 0 || n >= 1024 {
-		w.WriteHeader(400)
-		return
-	}
-	// An explicit EOS ends input, independently of its duration. Reporting
-	// end of input is not an assertion that recognition has succeeded.
-	last := q.Get("last") == "1"
-	if !b.submit(p, n, body, last) {
-		if p.stopped.Load() {
-			w.WriteHeader(http.StatusServiceUnavailable)
+	n := -1
+	if q.Has("chunk_num") {
+		n, err = strconv.Atoi(q.Get("chunk_num"))
+		if err != nil || n < 0 || n >= 1024 {
+			w.WriteHeader(400)
 			return
 		}
-		w.WriteHeader(http.StatusConflict)
-		return
 	}
-	status := 1
-	if last {
-		status = 4
+	status := b.submit(p, n, body, endOfInput(r))
+	if status <= 0 {
+		switch {
+		case p.stopped.Load():
+			w.WriteHeader(http.StatusServiceUnavailable)
+		case status < 0:
+			w.WriteHeader(400)
+		default:
+			w.WriteHeader(http.StatusConflict)
+		}
+		return
 	}
 	respond(w, map[string]int{"status": status, "chunk_length_hint": 80})
 }
@@ -201,15 +317,29 @@ func decode(raw []byte) ([]byte, error) {
 	}
 	var pcm []byte
 	for len(raw) > 0 {
-		if len(raw) < 44 || !bytes.Equal(raw[:4], []byte("RIFF")) || !bytes.Equal(raw[8:40], wavHeader(0)[8:40]) {
+		if len(raw) < 44 || string(raw[:4]) != "RIFF" || !bytes.Equal(raw[8:16], wavHeader(0)[8:16]) || !bytes.Equal(raw[20:36], wavHeader(0)[20:36]) {
 			return nil, errors.New("unsupported WAV")
 		}
-		n := int(binary.LittleEndian.Uint32(raw[40:]))
-		if n <= 0 || n%2 != 0 || n > len(raw)-44 || binary.LittleEndian.Uint32(raw[4:]) != uint32(36+n) {
+		off := 44
+		switch binary.LittleEndian.Uint32(raw[16:]) {
+		case 16:
+		case 18:
+			if len(raw) < 46 || binary.LittleEndian.Uint16(raw[36:]) != 0 {
+				return nil, errors.New("unsupported WAV extension")
+			}
+			off = 46
+		default:
+			return nil, errors.New("unsupported WAV format")
+		}
+		if string(raw[off-8:off-4]) != "data" {
+			return nil, errors.New("missing WAV data")
+		}
+		n := int(binary.LittleEndian.Uint32(raw[off-4:]))
+		if n <= 0 || n%2 != 0 || n > len(raw)-off || binary.LittleEndian.Uint32(raw[4:]) != uint32(off-8+n) {
 			return nil, errors.New("bad WAV length")
 		}
-		pcm = append(pcm, raw[44:44+n]...)
-		raw = raw[44+n:]
+		pcm = append(pcm, raw[off:off+n]...)
+		raw = raw[off+n:]
 	}
 	return pcm, nil
 }

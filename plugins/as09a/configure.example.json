@@ -2,6 +2,14 @@
   "operation": "configure",
   "id": "as09a",
   "autostart": true,
-  "platform": {"endpoints": ["speaker"], "microphone": true},
-  "settings": {"token": "", "port": 18090}
+  "platform": {"endpoints": ["speaker"], "microphone": true, "native": false},
+  "settings": {
+    "token": "",
+    "port": 18090,
+    "delivery": "direct",
+    "capture": "auto",
+    "native_mode": "off",
+    "native_port": 18081,
+    "native_token": ""
+  }
 }

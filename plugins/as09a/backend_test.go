@@ -18,6 +18,8 @@ import (
 	v1 "github.com/skrashevich/quasar-bridge/pkg/platform/v1"
 )
 
+func (s *phrases) create() *phrase { return s.open(false, false, "") }
+
 // A small self-contained Ogg stream with 30 Opus silence packets.
 func silence() []byte {
 	page := make([]byte, 27)
