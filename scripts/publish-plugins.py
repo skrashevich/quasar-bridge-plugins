@@ -92,6 +92,8 @@ def source_digest(plugin, tag):
         files.extend([ROOT / "plugins/template/go/bundle.py", src / "inputs.sha256",
                       src / "service/Cargo.toml", src / "service/Cargo.lock",
                       *sorted((src / "service/src").rglob("*.rs"))])
+    if plugin == "as09a":
+        files.extend([src / "go.mod", src / "go.sum", src / "NOTICE", ROOT / "plugins/template/go/build.sh"])
     if plugin == "rubert":
         files.extend([ROOT / "plugins/template/go/bundle.py", ROOT / "plugins/template/go/build.sh",
                       src / "LICENSE", src / "NOTICE"])
@@ -148,6 +150,13 @@ def release(plugin, commit, previous):
     return {"repository": REPO, "tag": tag, "manifest_sha256": digest}
 
 
+def catalog_indexes(index):
+    # Older clients reject unknown fields. The full index must also be newer
+    # than its legacy sibling when a client migrates its cached sequence.
+    legacy = {**index, "entries": [c for c in index["entries"] if "ecosystems" not in c]}
+    return {**index, "sequence": index["sequence"] + 1}, legacy
+
+
 def readme(index, commit):
     def label(text):
         # Titles and descriptions from community manifests are plain text.
@@ -160,7 +169,7 @@ def readme(index, commit):
         "На колонку загружается только программа для её архитектуры.", "",
         "**Программы работают с правами Bridge.** Устанавливайте расширения только из источников, которым доверяете.", "",
         f"[Установка и обновление](https://github.com/skrashevich/quasar-bridge/blob/5e659dd9dd98ce08c1d6080f17b62b2e268cab8d/docs/plugins.md) · [Предложить расширение]({root}/plugins/catalog/README.md) · "
-        "[Индекс JSON](catalog.json)", "",
+        "[Индекс JSON](catalog-platforms.json) · [Для старых версий](catalog.json)", "",
     ]
     plugins, community, examples = [], [], []
     for card in index["entries"]:
@@ -177,10 +186,11 @@ def readme(index, commit):
         lines.extend([f"## {title}", ""])
         if cards is examples:
             lines.extend(["Тестовые плагины для изучения протокола и разработки собственных расширений.", ""])
-        lines.extend(["| Расширение | Описание | Выпуск |", "| --- | --- | --- |"])
+        lines.extend(["| Расширение | Экосистемы | Описание | Выпуск |", "| --- | --- | --- | --- |"])
         for card in cards:
             link = f"https://github.com/{card['repository']}/releases/tag/{card['tag']}"
-            lines.append(f"| {label(card['name'])} | {label(card['summary'])} | [{card['version']}]({link}) |")
+            ecosystems = label(", ".join(card.get("ecosystems", [])) or "все")
+            lines.append(f"| {label(card['name'])} | {ecosystems} | {label(card['summary'])} | [{card['version']}]({link}) |")
         lines.append("")
     return "\n".join(lines)
 
@@ -204,12 +214,13 @@ def publish():
         checkout.mkdir()
         git("init", "-q", "-b", BRANCH)
         git("remote", "add", "origin", f"https://github.com/{REPO}.git")
-        path = checkout / "catalog.json"
+        path = checkout / "catalog-platforms.json"
+        legacy = checkout / "catalog.json"
         old = {"entries": [], "revocations": [], "sequence": 0}
         if git("ls-remote", "--heads", "origin", f"refs/heads/{BRANCH}"):
             git("fetch", "-q", "--depth=1", "origin", f"refs/heads/{BRANCH}")
             git("checkout", "-q", "-B", BRANCH, "FETCH_HEAD")
-            old = json.loads(path.read_text())
+            old = json.loads((path if path.exists() else legacy).read_text())
         previous = {c["id"]: c for c in old["entries"]}
         staging = Path(tmp) / "inputs"
         for kind in ("entries", "revocations"):
@@ -224,9 +235,11 @@ def publish():
         if index["sequence"] <= old["sequence"] or not {r["sha256"] for r in old["revocations"]}.issubset(
                 {r["sha256"] for r in index["revocations"]}):
             raise ValueError("Catalog rollback or removed revocation")
+        index, compatible = catalog_indexes(index)
         path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+        legacy.write_text(json.dumps(compatible, indent=2, ensure_ascii=False) + "\n")
         (checkout / "README.md").write_text(readme(index, commit))
-        git("add", "catalog.json", "README.md")
+        git("add", path.name, legacy.name, "README.md")
         if os.getenv("GITHUB_ACTIONS"):
             git("config", "user.name", "github-actions[bot]")
             git("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")

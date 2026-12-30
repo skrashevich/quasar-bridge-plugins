@@ -19,7 +19,7 @@ copy_plugin() {
             done
             cp "$root/template/go/bundle.py" "$2/"
             return ;;
-        yt-music|soundcloud|rubert) src="$root/$1" ;;
+        yt-music|soundcloud|rubert|as09a) src="$root/$1" ;;
         counter|station-status|shopping-list|stopwatch) src="$root/examples/$1" ;;
         *) echo "unknown plugin: $1" >&2; exit 1 ;;
     esac
@@ -27,6 +27,9 @@ copy_plugin() {
     mkdir -- "$dest"
     if [ -f "$src/plugin.base.json" ]; then
         cp "$src"/*.go "$src/plugin.base.json" "$root/template/go/build.sh" "$root/template/go/.gitignore" "$dest/"
+        for file in go.mod go.sum install.json configure.example.json .gitignore; do
+            if [ -f "$src/$file" ]; then cp "$src/$file" "$dest/"; fi
+        done
         if [ -f "$src/bundle.json" ]; then
             cp "$root/template/go/bundle.py" "$src/bundle.json" "$dest/"
             for file in "$src/prepare.py" "$src"/*.patch; do

@@ -1,0 +1,6 @@
+github.com/coder/websocket v1.8.17 h1:nA5x7JVYEZI8GU0EG97skw9fhLA7pmsODOSM8En1JdU=
+github.com/coder/websocket v1.8.17/go.mod h1:slZlZ2RCpBuY7SoXP2ua+STdhFHqyi8S9HbNrP06H18=
+github.com/skrashevich/go-opus v0.1.1 h1:ZUY93HyX3jXEYNzimcQbGjg9ujy91ZaRhGikaV3DwGU=
+github.com/skrashevich/go-opus v0.1.1/go.mod h1:i+iY/zdmge97oxiFkw2dtk3CUnNheH5zhtPkpsvzJHw=
+github.com/skrashevich/quasar-bridge v0.9.0-beta3.0.20261229235428-870650b2f935 h1:ipBrZuRP3o98CE4nLKMSu+hvmW0SsKkxL7F/Ej5qXiU=
+github.com/skrashevich/quasar-bridge v0.9.0-beta3.0.20261229235428-870650b2f935/go.mod h1:AQNmPLGQnwre4HrYAwdm2Pecb4WotEiVt/lnL6RjpP0=

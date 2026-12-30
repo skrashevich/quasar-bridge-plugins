@@ -50,7 +50,7 @@ func TestBuild(t *testing.T) {
 	file := plugins.Artifact{File: "demo.sh", Size: 100, SHA256: strings.Repeat("b", 64)}
 	gh := &fixture{source: plugins.Source{
 		Pin:      plugins.Pin{Repository: "owner/repo", Tag: "demo-v1.0.0", ManifestSHA256: digest, OwnerID: 10, RepositoryID: 20, ReleaseID: 30},
-		Manifest: plugins.Manifest{ID: "demo", Version: "1.0.0", Name: "Demo", Summary: "Example", Artifacts: map[string]plugins.Artifact{"linux-sh": file}},
+		Manifest: plugins.Manifest{ID: "demo", Ecosystems: []string{"marusia"}, Version: "1.0.0", Name: "Demo", Summary: "Example", Artifacts: map[string]plugins.Artifact{"linux-sh": file}},
 		Target:   "linux-sh", Artifact: file,
 	}}
 	const path = "entries/demo.json"
@@ -89,6 +89,9 @@ func TestBuild(t *testing.T) {
 	if gh.downloads != 2 || len(idx.Entries) != 1 || !idx.Entries[0].Matches(gh.source) || !idx.Expires.Equal(now.Add(14*24*time.Hour)) ||
 		len(idx.Revocations) != 1 || idx.Revocations[0].SHA256 != revoked {
 		t.Fatal("unexpected catalog", idx)
+	}
+	if got := idx.Entries[0].Ecosystems; len(got) != 1 || got[0] != "marusia" {
+		t.Fatal("lost ecosystem from verified manifest", got)
 	}
 	write("revocations/"+file.SHA256+".json", record)
 	if _, err := build(dir, gh, now); err == nil {

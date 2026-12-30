@@ -1,0 +1,7 @@
+{
+  "operation": "configure",
+  "id": "as09a",
+  "autostart": true,
+  "platform": {"endpoints": ["speaker"], "microphone": true},
+  "settings": {"token": "", "port": 18090}
+}

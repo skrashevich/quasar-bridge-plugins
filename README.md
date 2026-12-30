@@ -14,6 +14,7 @@
 
 | Плагин | Возможности |
 | --- | --- |
+| [Xiaomi AS09A](plugins/as09a) | Экспериментальный адаптер голосового API Маруси для локального клиента. Требует профиль `marusia`. |
 | [YouTube Music](plugins/yt-music) | Поиск музыки и управление воспроизведением и очередью. В пакет для Станции 2 входит плеер `ytm-alice`. |
 | [SoundCloud](plugins/soundcloud) | Поиск и воспроизведение музыки, управление очередью и личной библиотекой. |
 | [RuBERT Tiny](plugins/rubert) | Локальный классификатор русских фраз для Bridge с ролью `classifier`. |
@@ -48,12 +49,13 @@
 ```sh
 go test ./...
 go -C plugins/catalog test ./...
+go -C plugins/as09a test ./...
 python3 scripts/publish-plugins.py build
 ```
 
 В `dist/plugins/<id>/` появятся файлы для установки. Для проверки каталога используется та же версия кода Bridge, которая закреплена в [модуле сборщика](plugins/catalog/go.mod).
 
-[GitHub Actions](.github/workflows/plugin-catalog.yml) проверяет PR без права публикации. В `main` увеличьте версию изменённого плагина в манифесте. После успешной сборки workflow создаст недостающие выпуски `<id>-vX.Y.Z` в этом репозитории и проверит все файлы перед обновлением [индекса](https://raw.githubusercontent.com/skrashevich/quasar-bridge-plugins/plugin-catalog/catalog.json). Существующие версии не перезаписываются. По понедельникам и четвергам workflow продлевает срок действия индекса.
+[GitHub Actions](.github/workflows/plugin-catalog.yml) проверяет PR без права публикации. В `main` увеличьте версию изменённого плагина в манифесте. После успешной сборки workflow создаст недостающие выпуски `<id>-vX.Y.Z` в этом репозитории и проверит все файлы перед обновлением [индекса](https://raw.githubusercontent.com/skrashevich/quasar-bridge-plugins/plugin-catalog/catalog-platforms.json). Существующие версии не перезаписываются. По понедельникам и четвергам workflow продлевает срок действия индекса.
 
 Для стороннего плагина оставьте код и выпуски в собственном репозитории. Чтобы попасть в каталог, отправьте [заявку](plugins/catalog/README.md) с адресом репозитория, тегом и SHA-256 манифеста.
 

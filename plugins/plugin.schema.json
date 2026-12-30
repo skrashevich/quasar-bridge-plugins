@@ -4,6 +4,15 @@
   "type":"object","additionalProperties":false,
   "required":["schema","id","name","version","summary","license","protocol","data_version","uses","actions","artifacts"],
   "allOf":[{
+    "if":{"required":["platform"]},
+    "then":{"required":["ecosystems","service"],"properties":{
+      "media":{"const":false},"playback":{"const":false},"context":{"const":false},
+      "providers":false,"events":false,"stt":false,
+      "actions":{"additionalProperties":{"properties":{
+        "tool":false,"prefixes":false,"classifier_hint":false,"wake_words":false
+      }}}
+    }}
+  },{
     "if":{"required":["providers"],"properties":{"providers":{"contains":{"const":"stt"}}}},
     "then":{"required":["stt"]},
     "else":{"properties":{"stt":false}}
@@ -18,6 +27,32 @@
     }}}
   }},
   "properties":{
+    "ecosystems":{
+      "type":"array","minItems":1,"maxItems":16,"uniqueItems":true,
+      "items":{"type":"string","pattern":"^[a-z][a-z0-9_-]{0,31}$"}
+    },
+    "platform":{
+      "type":"object","additionalProperties":false,
+      "required":["api_versions","mode","device_models","max_devices","capabilities"],
+      "properties":{
+        "api_versions":{"const":[1]},
+        "mode":{"enum":["replacement","backend-emulator","native-proxy"]},
+        "device_models":{"type":"array","minItems":1,"maxItems":32,"uniqueItems":true,
+          "items":{"type":"string","pattern":"^[a-z0-9][a-z0-9_-]{0,47}$"}},
+        "max_devices":{"type":"integer","minimum":1,"maximum":8},
+        "capabilities":{
+          "type":"array","uniqueItems":true,
+          "items":{"enum":["input.text","input.pcm","input.barge_in","output.stop","output.text","output.pcm","output.pull","native.forward","dialogue.listen","device.state"]},
+          "allOf":[
+            {"contains":{"enum":["input.text","input.pcm"]}},
+            {"contains":{"enum":["output.text","output.pcm"]}},
+            {"if":{"contains":{"enum":["input.barge_in","output.pcm"]}},"then":{"contains":{"const":"output.stop"}}}
+          ]
+        }
+      },
+      "if":{"properties":{"capabilities":{"contains":{"const":"native.forward"}}}},
+      "then":{"properties":{"mode":{"const":"native-proxy"}}}
+    },
     "service":{"const":"stdio"},
     "media":{"type":"boolean"},
     "autostart":{"type":"boolean"},
