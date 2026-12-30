@@ -4,7 +4,7 @@
   "autostart": true,
   "platform": {"endpoints": ["speaker"], "microphone": true, "native": false},
   "settings": {
-    "token": "",
+    "client": "auto",
     "port": 18090,
     "delivery": "direct",
     "capture": "auto",

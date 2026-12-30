@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/coder/websocket"
@@ -19,6 +20,7 @@ import (
 // HTTP response profiles are explicit. Device firmware generations do not
 // necessarily use the same result envelope or support polling.
 type backend struct {
+	online *atomic.Int32
 	*phrases
 	token    string
 	delivery string
@@ -48,6 +50,10 @@ func (b *backend) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		defer c.CloseNow()
+		if b.online != nil {
+			b.online.Add(1)
+			defer b.online.Add(-1)
+		}
 		for {
 			if _, _, err := c.Read(r.Context()); err != nil {
 				return

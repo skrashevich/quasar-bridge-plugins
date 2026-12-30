@@ -56,7 +56,8 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 	}
 	// The registered endpoint is a virtual HTTP input. Its software mute is
 	// independent of the capture device. The host also enforces its grants.
-	b.pcmDisabled = reg.Result.Capabilities != nil && !slices.Contains(reg.Result.Capabilities, "input.pcm")
+	b.micGranted = slices.Contains(reg.Result.Capabilities, "input.pcm")
+	b.pcmDisabled = reg.Result.Capabilities != nil && !b.micGranted
 	nativeAllowed := b.upstream != nil && slices.Contains(hello.Result.Capabilities, "native.forward") && slices.Contains(reg.Result.Capabilities, "native.forward")
 	registered()
 	device := reg.Result.DeviceID

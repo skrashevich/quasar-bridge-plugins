@@ -61,7 +61,9 @@ def build():
             dst.mkdir()
             ready = src
             if (src / "build.sh").exists():
-                run("sh", "-ec", "go test ./*.go && sh build.sh", cwd=src)
+                # Explicit file lists ignore the _linux.go suffix on macOS.
+                test = "go test ." if (src / "go.mod").exists() else "go test ./*.go"
+                run("sh", "-ec", test + " && sh build.sh", cwd=src)
                 ready = src / "dist"
             manifest = json.loads((ready / "plugin.json").read_text())
             for name in ["plugin.json", *(a["file"] for a in manifest["artifacts"].values())]:

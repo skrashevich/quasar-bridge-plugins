@@ -27,7 +27,7 @@ copy_plugin() {
     mkdir -- "$dest"
     if [ -f "$src/plugin.base.json" ]; then
         cp "$src"/*.go "$src/plugin.base.json" "$root/template/go/build.sh" "$root/template/go/.gitignore" "$dest/"
-        for file in go.mod go.sum install.json configure.example.json .gitignore; do
+        for file in go.mod go.sum install.json configure.example.json quasar-bridge.cron .gitignore; do
             if [ -f "$src/$file" ]; then cp "$src/$file" "$dest/"; fi
         done
         if [ -f "$src/bundle.json" ]; then

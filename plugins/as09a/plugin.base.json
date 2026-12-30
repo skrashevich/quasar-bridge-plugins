@@ -1,10 +1,10 @@
 {
   "schema": 1, "protocol": 1, "data_version": 1,
-  "id": "as09a", "version": "0.2.0", "license": "Apache-2.0",
+  "id": "as09a", "version": "0.3.0", "license": "Apache-2.0",
   "ecosystems": ["marusia"],
   "name": "Xiaomi AS09A · Маруся",
-  "summary": "Локальный адаптер голосового HTTP API Маруси. Экспериментальный профиль Xiaomi Mi Smart Speaker.",
-  "install_instructions": "Укажите platforms.ecosystem=marusia. Требуются плагины STT с языком ru и TTS с Ogg/Opus. Используйте локальное имя speaker и отдельный тестовый токен от 24 символов. Слушает только 127.0.0.1. Для native отдельно разрешите штатного помощника и укажите режим и порт локального сервера.",
+  "summary": "Переключает Xiaomi Mi Smart Speaker AS09A VER0201 на Bridge и возвращает Марусю при отключении.",
+  "install_instructions": "Укажите platforms.ecosystem=marusia. Требуются плагины STT с языком ru и TTS с Ogg/Opus. Для управления voice-agent требуются root, speaker, микрофон, автозапуск и режим auto. При запуске плагин перезапустит клиент. Для ручного HTTP выберите http и задайте токен от 24 символов. Для native отдельно разрешите штатного помощника и укажите режим и порт локального сервера.",
   "service": "stdio", "autostart": true,
   "platform": {
     "api_versions": [1], "mode": "native-proxy", "device_models": ["as09a"], "max_devices": 1,
@@ -12,12 +12,13 @@
   },
   "uses": {"storage": false, "network": ["127.0.0.1"]},
   "settings": {
+    "client": {"type": "choice", "label": "Клиент Xiaomi · auto переключает колонку, http оставляет штатный запуск", "default": "auto", "options": ["auto", "http"]},
     "capture": {"type": "choice", "label": "Завершение фразы", "default": "auto", "options": ["auto", "xiaomi"]},
     "native_mode": {"type": "choice", "label": "Штатный помощник", "default": "off", "options": ["off", "text", "audio"]},
     "native_port": {"type": "integer", "label": "Порт помощника на 127.0.0.1", "default": 18081},
     "native_token": {"type": "secret", "label": "Отдельный токен помощника, если нужен"},
     "delivery": {"type": "choice", "label": "Формат ответа", "default": "direct", "options": ["direct", "nested", "paged"]},
-    "token": {"type": "secret", "label": "Отдельный тестовый токен"},
+    "token": {"type": "secret", "label": "Токен дополнительного HTTP-входа"},
     "port": {"type": "integer", "label": "Локальный порт", "default": 18090}
   },
   "actions": {
@@ -27,7 +28,7 @@
   },
   "panel": {
     "title": "Xiaomi AS09A",
-    "fields": [{"key": "state", "label": "Служба"}],
+    "fields": [{"key": "state", "label": "Служба"}, {"key": "route", "label": "Клиент Xiaomi"}],
     "controls": [{"action": "start", "label": "Запустить"}, {"action": "stop", "label": "Остановить"}]
   }
 }

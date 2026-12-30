@@ -17,6 +17,7 @@ type phrases struct {
 	jobs        chan *phrase
 	upstream    *nativeClient
 	pcmDisabled bool
+	micGranted  bool
 }
 
 type chunk struct {
