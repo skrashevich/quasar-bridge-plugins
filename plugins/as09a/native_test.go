@@ -169,7 +169,7 @@ func startPeer(t *testing.T, b *backend, grant bool) peer {
 	p := peer{t, host}
 	hello := p.read("hello")
 	caps := hello.Params.Capabilities
-	if slices.Contains(caps, "native.forward") != (b.upstream != nil) {
+	if slices.Contains(caps, "native.forward") != (b.upstream != nil || b.stock != nil) {
 		t.Fatal("wrong native capability")
 	}
 	if !grant {

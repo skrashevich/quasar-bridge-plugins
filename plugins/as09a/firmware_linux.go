@@ -119,15 +119,27 @@ func isolatedAgent() error {
 	if e = syscall.Mount("", "/", "", syscall.MS_PRIVATE|syscall.MS_REC, ""); e != nil {
 		return fmt.Errorf("private mount: %w", e)
 	}
-	if e = syscall.Mount("tmpfs", agentData, "tmpfs", syscall.MS_NOSUID|syscall.MS_NOEXEC|syscall.MS_NODEV, "size=8m,mode=0700"); e != nil {
-		return fmt.Errorf("private tmpfs: %w", e)
-	}
 	in := bufio.NewReader(os.Stdin)
 	tok, e := in.ReadString('\n')
 	if e != nil {
 		return e
 	}
-	b, e := json.Marshal(map[string]any{"env": "test2", "is_test_account": true, "account_id": "1", "secret": strings.TrimSuffix(tok, "\n"), "session": "as09a-qb1"})
+	if tok == stockMode+"\n" {
+		return runProduction(in)
+	}
+	secret, raw, _ := strings.Cut(strings.TrimSuffix(tok, "\n"), " ")
+	var tuning thresholds
+	if raw != "" && json.Unmarshal([]byte(raw), &tuning) != nil {
+		return errors.New("параметры активации")
+	}
+	flags, e := tuning.flags()
+	if e != nil {
+		return e
+	}
+	if e = syscall.Mount("tmpfs", agentData, "tmpfs", syscall.MS_NOSUID|syscall.MS_NOEXEC|syscall.MS_NODEV, "size=8m,mode=0700"); e != nil {
+		return fmt.Errorf("private tmpfs: %w", e)
+	}
+	b, e := json.Marshal(map[string]any{"env": "test2", "is_test_account": true, "account_id": "1", "secret": secret, "session": "as09a-qb1"})
 	if e != nil {
 		return e
 	}
@@ -175,5 +187,5 @@ func isolatedAgent() error {
 			return e
 		}
 	}
-	return syscall.Exec(agentWrapper, []string{agentWrapper, "-logtostderr", "-watchdog", "/dev/watchdog", "-noupdate_on_startup"}, agentEnv)
+	return syscall.Exec(agentWrapper, append([]string{agentWrapper, "-logtostderr", "-watchdog", "/dev/watchdog", "-noupdate_on_startup"}, flags...), agentEnv)
 }

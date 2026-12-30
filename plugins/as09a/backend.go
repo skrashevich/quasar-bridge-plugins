@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/rand"
 	"crypto/subtle"
 	"encoding/binary"
 	"encoding/json/v2"
@@ -13,14 +14,15 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/coder/websocket"
+	"github.com/skrashevich/quasar-bridge-plugins/plugins/as09a/speech"
 	"github.com/skrashevich/quasar-bridge/pkg/platform/audio"
 )
 
 // HTTP response profiles are explicit. Device firmware generations do not
 // necessarily use the same result envelope or support polling.
 type backend struct {
-	online *atomic.Int32
+	managed bool
+	online  *atomic.Int32
 	*phrases
 	token    string
 	delivery string
@@ -28,7 +30,7 @@ type backend struct {
 }
 
 func newBackend(token, delivery string) *backend {
-	return &backend{phrases: &phrases{jobs: make(chan *phrase, 1)}, token: token, delivery: delivery}
+	return &backend{phrases: &phrases{device: &speaker{muteChanged: make(chan struct{}, 1)}, jobs: make(chan *phrase, 1)}, token: token, delivery: delivery}
 }
 
 func respond(w http.ResponseWriter, result any) {
@@ -42,27 +44,37 @@ func (b *backend) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
+	b.local(w, r)
+}
+func (b *backend) local(w http.ResponseWriter, r *http.Request) {
 	switch r.Method + " " + r.URL.Path {
 	case "GET /connect":
-		// The test profile supports WebSocket liveness only, no push commands.
-		c, err := websocket.Accept(w, r, nil)
-		if err != nil {
+		b.connect(w, r)
+		return
+	case "POST /phrase/create/event":
+		if !b.report(w, r) {
 			return
 		}
-		defer c.CloseNow()
-		if b.online != nil {
-			b.online.Add(1)
-			defer b.online.Add(-1)
-		}
-		for {
-			if _, _, err := c.Read(r.Context()); err != nil {
-				return
-			}
-		}
-	case "POST /phrase/create/event":
-		// Firmware startup/state notifications never constitute speech input.
-		respond(w, map[string]any{"commands": []any{}, "controls": []any{}})
+		respond(w, command{"phrase_id": rand.Text(), "phrase_result": command{"commands": []any{}, "controls": []any{}}})
 		return
+	case "POST /player/status":
+		if !b.firmware() {
+			w.WriteHeader(404)
+			return
+		}
+		b.device.playerStatus(w, r)
+		return
+	case "POST /bridge/announce", "GET /bridge/status", "POST /bridge/action":
+		if b.online != nil || b.stock != nil {
+			w.WriteHeader(404)
+			return
+		}
+		b.automation(w, r)
+		return
+	case "GET /stream":
+		if b.firmware() && b.device.serveClip(w, r) {
+			return
+		}
 	case "POST /ready_check":
 		respond(w, map[string]bool{"ready": true})
 		return
@@ -150,6 +162,26 @@ func pending(w http.ResponseWriter, p *phrase) {
 }
 
 func (b *backend) answer(w http.ResponseWriter, r *http.Request, p *phrase, poll bool) {
+	if p.wire != nil && r.URL.Path == "/phrase/result" {
+		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 128<<10))
+		if err != nil {
+			w.WriteHeader(http.StatusRequestEntityTooLarge)
+			return
+		}
+		offer := wireResult{r.Context(), r.Method, r.Header.Clone(), partOf(r, data)}
+		select {
+		case p.wire.result <- offer:
+		case <-p.ready:
+		case <-p.cancelled:
+			w.WriteHeader(http.StatusGone)
+			return
+		case <-r.Context().Done():
+			return
+		case <-time.After(24 * time.Second):
+			w.WriteHeader(http.StatusGatewayTimeout)
+			return
+		}
+	}
 	wait := 22 * time.Second
 	if poll {
 		wait = 500 * time.Millisecond
@@ -169,6 +201,19 @@ func (b *backend) answer(w http.ResponseWriter, r *http.Request, p *phrase, poll
 		w.WriteHeader(http.StatusGatewayTimeout)
 		return
 	}
+	if !p.live() {
+		w.WriteHeader(http.StatusGone)
+		return
+	}
+	if p.native != nil && p.native.cloud != nil {
+		if r.URL.Path == "/stream" {
+			w.WriteHeader(404)
+			return
+		}
+		p.native.cloud.write(w)
+		p.once.Do(func() { close(p.fetched) })
+		return
+	}
 	if p.native != nil && p.native.commands == nil {
 		p.once.Do(func() { close(p.fetched) })
 		switch p.native.status {
@@ -181,12 +226,19 @@ func (b *backend) answer(w http.ResponseWriter, r *http.Request, p *phrase, poll
 		}
 		return
 	}
-	if !p.live() || len(p.result) == 0 && p.native == nil {
+	if p.silent && r.URL.Path != "/stream" {
+		respond(w, command{"commands": []command{}, "controls": []command{}})
+		return
+	}
+	if len(p.result) == 0 && p.native == nil {
 		w.WriteHeader(http.StatusServiceUnavailable)
 		return
 	}
 	if r.URL.Path != "/stream" {
 		reply := map[string]any{"commands": []any{map[string]any{"type": "tts", "blocking": true, "stream_id": p.stream}}, "controls": []any{}}
+		if p.confirm && p.native == nil {
+			reply["commands"] = append(reply["commands"].([]any), callbackCommand("qb_played", p.callback))
+		}
 		if n := p.native; n != nil {
 			reply["commands"] = n.commands
 			reply["controls"] = n.controls
@@ -213,14 +265,24 @@ func (b *backend) answer(w http.ResponseWriter, r *http.Request, p *phrase, poll
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
+	if p.confirm {
+		p.started.CompareAndSwap(nil, new(time.Now()))
+	}
+	writeAudio(w, pcm, func() {
+		if p.native == nil || id == p.native.last {
+			p.once.Do(func() { close(p.fetched) })
+		}
+	})
+}
+func writeAudio(w http.ResponseWriter, pcm []byte, served func()) {
 	header := wavHeader(len(pcm))
 	w.Header().Set("Content-Type", "audio/wav")
 	w.Header().Set("Content-Length", strconv.Itoa(len(header)+len(pcm)))
 	if n, err := w.Write(header); err != nil || n != len(header) {
 		return
 	}
-	if n, err := w.Write(pcm); err == nil && n == len(pcm) && (p.native == nil || id == p.native.last) {
-		p.once.Do(func() { close(p.fetched) })
+	if n, err := w.Write(pcm); err == nil && n == len(pcm) {
+		served()
 	}
 }
 
@@ -237,7 +299,21 @@ func (b *backend) startPhrase(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	var text string
 	var initial []byte
+	var wire *wireTurn
+	if b.stock != nil {
+		data, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 128<<10))
+		if e != nil {
+			w.WriteHeader(http.StatusRequestEntityTooLarge)
+			return
+		}
+		wire = newWireTurn(partOf(r, data))
+		r.Body = io.NopCloser(bytes.NewReader(data))
+	}
 	switch r.URL.Path {
+	case "/phrase/create":
+		if !b.report(w, r) {
+			return
+		}
 	case "/phrase/create/text":
 		text = q.Get("text")
 		if text == "" {
@@ -265,7 +341,17 @@ func (b *backend) startPhrase(w http.ResponseWriter, r *http.Request) {
 	}
 	activation := q.Get("activation_type")
 	keyword := activation == "keyword"
-	p := b.open(b.capture || keyword || activation == "button" || activation == "touch", keyword, text)
+	follow := activation == "listen_command"
+	if b.firmware() && text == "" {
+		mic, known := b.device.microphone()
+		if known && !mic || follow && !b.device.consumeListen() {
+			w.WriteHeader(403)
+			return
+		}
+	}
+	capture := keyword || follow || activation == "button" || activation == "touch"
+	confirm := b.firmware() && text == "" && (b.online != nil || capture) && b.device.online()
+	p := b.openClient(b.capture || capture, keyword, text, wire, confirm, follow && b.firmware())
 	if p == nil {
 		w.WriteHeader(http.StatusConflict)
 		return
@@ -300,7 +386,11 @@ func (b *backend) add(w http.ResponseWriter, r *http.Request, p *phrase) {
 			return
 		}
 	}
-	status := b.submit(p, n, body, endOfInput(r))
+	var part *wirePart
+	if p.wire != nil {
+		part = partOf(r, body)
+	}
+	status := b.submitWire(p, n, body, endOfInput(r), part)
 	if status <= 0 {
 		switch {
 		case p.stopped.Load():
@@ -349,17 +439,4 @@ func decode(raw []byte) ([]byte, error) {
 	}
 	return pcm, nil
 }
-func wavHeader(n int) []byte {
-	b := []byte("RIFF....WAVEfmt ....................data....")
-	le := binary.LittleEndian
-	le.PutUint32(b[4:], uint32(n+36))
-	le.PutUint32(b[16:], 16)
-	le.PutUint16(b[20:], 1)
-	le.PutUint16(b[22:], 1)
-	le.PutUint32(b[24:], 16000)
-	le.PutUint32(b[28:], 32000)
-	le.PutUint16(b[32:], 2)
-	le.PutUint16(b[34:], 16)
-	le.PutUint32(b[40:], uint32(n))
-	return b
-}
+func wavHeader(n int) []byte { return speech.WAVHeader(n) }

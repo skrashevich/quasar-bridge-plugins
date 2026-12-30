@@ -32,6 +32,7 @@ func newNative(port int, token, mode string) *nativeClient {
 }
 
 type nativeReply struct {
+	cloud              *wireResponse
 	status             string
 	heard, skill, last string
 	commands, controls []map[string]any
@@ -221,7 +222,7 @@ func (n *nativeClient) exchange(ctx context.Context, text string, pcm []byte, re
 				reply.commands = append(reply.commands, map[string]any{"type": "tts", "blocking": true, "text": speech, "stream_id": local})
 			case "text", "volume_control", "pause_control", "resume_control", "stop_control", "next_control", "previous_control", "rewind_control":
 				reply.commands = append(reply.commands, cmd)
-				// The pull API cannot confirm playback. Do not arm another recording
+				// Only a host-approved dialogue.listen may start a follow-up. Never do so
 				// via listen or relay arbitrary URLs and device-management commands.
 			}
 		}

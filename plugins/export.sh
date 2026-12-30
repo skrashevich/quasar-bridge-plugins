@@ -27,9 +27,15 @@ copy_plugin() {
     mkdir -- "$dest"
     if [ -f "$src/plugin.base.json" ]; then
         cp "$src"/*.go "$src/plugin.base.json" "$root/template/go/build.sh" "$root/template/go/.gitignore" "$dest/"
-        for file in go.mod go.sum install.json configure.example.json quasar-bridge.cron .gitignore; do
+        for file in go.mod go.sum install.json configure.example.json configure.stock.json quasar-bridge.cron .gitignore; do
             if [ -f "$src/$file" ]; then cp "$src/$file" "$dest/"; fi
         done
+        if [ "$1" = as09a ]; then
+            mkdir -p "$dest/speech" "$dest/cmd/as09a-stt"
+            cp "$src/speech/"*.go "$src/speech/"*.proto "$dest/speech/"
+            cp "$src/cmd/as09a-stt/"*.go "$dest/cmd/as09a-stt/"
+            cp "$src/configure.grpc.json" "$dest/"
+        fi
         if [ -f "$src/bundle.json" ]; then
             cp "$root/template/go/bundle.py" "$src/bundle.json" "$dest/"
             for file in "$src/prepare.py" "$src"/*.patch; do

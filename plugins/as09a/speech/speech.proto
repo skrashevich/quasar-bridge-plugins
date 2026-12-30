@@ -1,0 +1,45 @@
+syntax = "proto3";
+package quasar.as09a.v1;
+option go_package = "github.com/skrashevich/quasar-bridge-plugins/plugins/as09a/speech";
+
+// Our ASR-only RPC. The field numbers of the supported messages follow the
+// Voice Front v1 phrase descriptors. No vendor RPC or authentication implied.
+// Init acknowledges the PCM S16LE, 16 kHz, mono contract before any audio.
+// Request EOS seals the audio. Response EOS seals the latest hypothesis.
+// No commands are permitted. Finish.abort plus clean EOF confirms disposal.
+service Recognizer {
+  rpc Speech(stream SpeechRequest) returns (stream SpeechResponse);
+}
+message Empty {}
+message SpeechRequestChunk { int32 chunk_num = 1; bytes data = 2; }
+message SpeechRequestAbort { string reason = 1; }
+message SpeechRequest {
+  reserved 2;
+  oneof payload {
+    Empty init = 1;
+    SpeechRequestChunk chunk = 3;
+    Empty eos = 4;
+    SpeechRequestAbort abort = 5;
+  }
+}
+message SpeechResponseInit { string phrase_id = 1; }
+message SpeechResponseTextSoFar { string text = 1; }
+message SpeechResponseFinish {
+  oneof continuation {
+    SpeechRequestAbort abort = 1;
+    Empty noop = 2;
+    Empty result = 3;
+  }
+}
+message SpeechResponse {
+  oneof payload {
+    SpeechResponseInit init = 1;
+    Empty eos = 2;
+    Empty status = 3;
+    Empty keyword_confirmed = 4;
+    SpeechResponseTextSoFar text_so_far = 5;
+    Empty commands = 6;
+    SpeechResponseFinish finish = 7;
+  }
+  int64 send_ts_ms = 8;
+}

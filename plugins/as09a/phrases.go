@@ -12,12 +12,20 @@ const maxInput = 30 * 32000
 
 // Only the IPC loop publishes results. All retries observe the same result.
 type phrases struct {
-	mu          sync.Mutex
-	current     *phrase
-	jobs        chan *phrase
-	upstream    *nativeClient
-	pcmDisabled bool
-	micGranted  bool
+	recognize         recognizer
+	recognitionStatus atomic.Value
+	localCommands     bool
+	offset            string
+	device            *speaker
+	mu                sync.Mutex
+	current           *phrase
+	release           *time.Timer
+	jobs              chan *phrase
+	upstream          *nativeClient
+	stock             *stockRoute
+	nativeGranted     bool
+	pcmDisabled       bool
+	micGranted        bool
 }
 
 type chunk struct {
@@ -27,6 +35,12 @@ type chunk struct {
 }
 
 type phrase struct {
+	confirm          bool
+	follow, silent   bool
+	played           chan struct{}
+	confirmed        sync.Once
+	callback         string
+	started          atomic.Pointer[time.Time]
 	id, stream, page string
 	expires          time.Time
 	capture          bool
@@ -35,6 +49,7 @@ type phrase struct {
 	text             string
 	chunks           []chunk
 	raw              []byte
+	wire             *wireTurn // Present only for the managed production protocol.
 	sent             bool
 	ready            chan struct{}
 	result           []byte
@@ -56,6 +71,12 @@ func (p *phrase) cancel() {
 }
 
 func (s *phrases) open(capture, keyword bool, text string) *phrase {
+	return s.openWire(capture, keyword, text, nil)
+}
+func (s *phrases) openWire(capture, keyword bool, text string, wire *wireTurn) *phrase {
+	return s.openClient(capture, keyword, text, wire, false, false)
+}
+func (s *phrases) openClient(capture, keyword bool, text string, wire *wireTurn, confirm, follow bool) *phrase {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if p := s.current; p.live() {
@@ -66,8 +87,34 @@ func (s *phrases) open(capture, keyword bool, text string) *phrase {
 		}
 	}
 	p := &phrase{id: rand.Text(), stream: rand.Text(), ready: make(chan struct{}), fetched: make(chan struct{}), cancelled: make(chan struct{}), expires: time.Now().Add(time.Minute), capture: capture, keyword: keyword, text: text}
+	p.wire = wire
+	p.follow = follow
+	if confirm {
+		p.played = make(chan struct{})
+		p.callback = rand.Text()
+		p.confirm = true
+	}
+	if wire != nil {
+		p.id = localPrefix + p.id
+		p.stream = localPrefix + p.stream
+	}
 	p.page = p.id + "/" + rand.Text()
 	s.current = p
+	if s.release != nil {
+		s.release.Stop()
+	}
+	if wire != nil {
+		// Even an abandoned /create, canceled job or successful final turn
+		// must not retain its buffered audio/session response indefinitely.
+		id := p.id
+		s.release = time.AfterFunc(time.Until(p.expires), func() {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			if s.current != nil && s.current.id == id {
+				s.current = nil
+			}
+		})
+	}
 	if text != "" && !s.enqueue(p) {
 		return nil
 	}
@@ -89,6 +136,14 @@ func (s *phrases) enqueue(p *phrase) bool {
 		return true
 	}
 	p.sent = true
+	// A follow-up without speech is a normal end of conversation. Return a
+	// successful empty queue instead of asking the recognizer to decode silence.
+	if p.follow && p.endpoint.samples >= 5*16000 && p.endpoint.speech < 1920 {
+		p.silent = true
+		close(p.ready)
+		p.once.Do(func() { close(p.fetched) })
+		return true
+	}
 	select {
 	case s.jobs <- p:
 		return true
@@ -105,6 +160,9 @@ func (s *phrases) finish(p *phrase) bool {
 }
 
 func (s *phrases) submit(p *phrase, n int, body []byte, last bool) int {
+	return s.submitWire(p, n, body, last, nil)
+}
+func (s *phrases) submitWire(p *phrase, n int, body []byte, last bool, part *wirePart) int {
 	sum := sha256.Sum256(body)
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -123,6 +181,9 @@ func (s *phrases) submit(p *phrase, n int, body []byte, last bool) int {
 		return 0
 	case p.sent:
 		return 0
+	}
+	if part != nil && (p.wire == nil || !p.wire.canAdd(part)) {
+		return -1
 	}
 	status := 1
 	if p.capture {
@@ -153,6 +214,9 @@ func (s *phrases) submit(p *phrase, n int, body []byte, last bool) int {
 	}
 	if len(p.raw)+len(body) > maxInput+65536 || len(p.raw)+len(body) == 0 && last {
 		return 0
+	}
+	if part != nil {
+		p.wire.add(part)
 	}
 	p.raw = append(p.raw, body...)
 	p.chunks = append(p.chunks, chunk{sum, last, status})

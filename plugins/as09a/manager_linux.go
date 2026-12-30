@@ -125,7 +125,11 @@ func runManager(ctx context.Context, key string, online *atomic.Int32, route *ro
 			if online.Load() > 0 && !connected {
 				timer = nil
 				connected = true
-				route.set("Quasar Bridge · Xiaomi подключена")
+				if key == stockMode {
+					route.set("Bridge · Маруся prod · WebSocket подключён")
+				} else {
+					route.set("Quasar Bridge · Xiaomi подключена")
+				}
 			} else if online.Load() == 0 && connected {
 				connected = false
 				route.set("Ожидание повторного подключения")
@@ -145,7 +149,7 @@ func guard() error {
 	defer cancel()
 	input := bufio.NewReader(os.Stdin)
 	key, e := input.ReadString('\n')
-	if e != nil || len(key) < 25 {
+	if e != nil || (key != stockMode+"\n" && len(key) < 25) {
 		return errors.New("Нет локальной сессии.")
 	}
 	go func() { io.Copy(io.Discard, input); cancel() }()

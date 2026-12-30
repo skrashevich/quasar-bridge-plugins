@@ -37,7 +37,11 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 		return v1.Request("a:"+strconv.FormatUint(request, 10), method, p).Write(conn) == nil
 	}
 	caps := []string{"input.pcm", "input.text", "output.pcm", "output.pull", "output.stop"}
-	if b.upstream != nil {
+	if b.stock == nil {
+		caps = append(caps, "device.state", "dialogue.listen")
+	}
+	canForward := b.upstream != nil || b.stock != nil || b.localCommands
+	if canForward {
 		caps = append(caps, "native.forward")
 	}
 	if !send("hello", v1.Params{Adapter: "as09a", Versions: []int{1}, Capabilities: caps}) {
@@ -54,17 +58,44 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 	if reg.Result == nil || reg.Result.DeviceID == "" {
 		return
 	}
-	// The registered endpoint is a virtual HTTP input. Its software mute is
-	// independent of the capture device. The host also enforces its grants.
+
 	b.micGranted = slices.Contains(reg.Result.Capabilities, "input.pcm")
 	b.pcmDisabled = reg.Result.Capabilities != nil && !b.micGranted
-	nativeAllowed := b.upstream != nil && slices.Contains(hello.Result.Capabilities, "native.forward") && slices.Contains(reg.Result.Capabilities, "native.forward")
+	if b.recognize != nil {
+		b.micGranted = b.micGranted && slices.Contains(hello.Result.Capabilities, "input.pcm") && slices.Contains(hello.Result.Capabilities, "input.text") && slices.Contains(reg.Result.Capabilities, "input.text")
+		b.pcmDisabled = !b.micGranted
+	}
+	nativeAllowed := canForward && slices.Contains(hello.Result.Capabilities, "native.forward") && slices.Contains(reg.Result.Capabilities, "native.forward")
+	b.nativeGranted = nativeAllowed
+	granted := func(cap string) bool {
+		return b.stock == nil && slices.Contains(hello.Result.Capabilities, cap) && slices.Contains(reg.Result.Capabilities, cap)
+	}
+	listenAllowed := b.micGranted && granted("dialogue.listen")
 	registered()
 	device := reg.Result.DeviceID
 	var active *phrase
-	var fetched <-chan struct{}
+	var fetched, played <-chan struct{}
+	var timeout <-chan time.Time
+	var canListen, muted bool
+	syncMute := func() bool {
+		on, known := b.device.microphone()
+		if !known || muted == !on {
+			return true
+		}
+		muted = !on
+		return v1.Event("device.mute", v1.Params{DeviceID: device, Muted: new(muted)}).Write(conn) == nil
+	}
 	var turn, output v1.Params
 	var in, out, original []byte
+	var recognized <-chan string
+	var stopRecognition context.CancelFunc
+	endRecognition := func() {
+		if stopRecognition != nil {
+			stopRecognition()
+			stopRecognition = nil
+		}
+		recognized = nil
+	}
 	var native <-chan *nativeReply
 	var stopForward context.CancelFunc
 	var cancelled <-chan struct{}
@@ -74,6 +105,7 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 	var inputID uint64 = v1.AdapterStream
 	var published bool
 	reset := func() {
+		endRecognition()
 		if active != nil && !published {
 			active.stopped.Store(true)
 			close(active.ready)
@@ -87,6 +119,7 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 		cancelled = nil
 		expires = nil
 		active = nil
+		played, timeout, canListen = nil, nil, false
 		fetched = nil
 		in, out = nil, nil
 		turn, output = v1.Params{}, v1.Params{}
@@ -102,9 +135,20 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 			jobs = b.jobs
 		}
 		select {
+		case <-b.device.muteChanged:
+			if !syncMute() {
+				return
+			}
+			if muted && recognized != nil {
+				endRecognition()
+				active.cancel()
+			}
 		case p := <-jobs:
+			if !syncMute() {
+				return
+			}
 			active = p
-			if !p.live() {
+			if !p.live() || muted {
 				reset()
 				continue
 			}
@@ -126,20 +170,49 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 					continue
 				}
 			}
-			p.raw = nil
 			if len(pcm) == 0 || len(pcm) > maxInput {
 				reset()
 				continue
 			}
 			in = pcm
-			if nativeAllowed && b.upstream.mode == "audio" {
+			if nativeAllowed && b.upstream != nil && b.upstream.mode == "audio" {
 				original = pcm
+			}
+			if b.recognize != nil {
+				if !b.micGranted {
+					reset()
+					continue
+				}
+				if !send("input.begin", v1.Params{DeviceID: device, Source: "text"}) {
+					return
+				}
+				continue
 			}
 			inputID++
 			if !send("input.begin", v1.Params{DeviceID: device, Source: "pcm", Format: v1.Mono16K(), StreamID: inputID}) {
 				return
 			}
+		case text := <-recognized:
+			endRecognition()
+			if !syncMute() {
+				return
+			}
+			if muted || !active.live() || text == "" {
+				if text == "" && active.live() && !muted {
+					b.recognitionStatus.Store("Нет подтверждённого текста")
+				}
+				active.cancel()
+				continue
+			}
+			b.recognitionStatus.Store("Текст получен")
+			final := turn
+			final.Text = text
+			if v1.Event("input.final", final).Write(conn) != nil {
+				return
+			}
 		case <-cancelled:
+			endRecognition()
+			played, timeout, canListen = nil, nil, false
 			cancelled = nil
 			expires = nil
 			native = nil
@@ -171,6 +244,27 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 			if v1.Event("output.delivery", output).Write(conn) != nil {
 				return
 			}
+			if active.confirm {
+				played = active.played
+				timeout = time.After(pcmDuration(active.result) + 4*time.Second)
+				continue
+			}
+			output.Status = "unconfirmed"
+			if v1.Event("output.finished", output).Write(conn) != nil {
+				return
+			}
+		case <-played:
+			played, timeout = nil, nil
+			if !active.live() {
+				continue
+			}
+			output.Status = "played"
+			canListen = listenAllowed
+			if !syncMute() || v1.Event("output.finished", output).Write(conn) != nil {
+				return
+			}
+		case <-timeout:
+			played, timeout = nil, nil
 			output.Status = "unconfirmed"
 			if v1.Event("output.finished", output).Write(conn) != nil {
 				return
@@ -185,28 +279,55 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 				if v1.Response(f.ID, v1.Result{Accepted: true}).Write(conn) != nil {
 					return
 				}
+			case f.Method == "device.state":
+				if granted("device.state") && p != nil && active != nil && p.DeviceID == device && p.TurnID == turn.TurnID {
+					b.device.indicate(p.State, active.confirm)
+				}
+			case f.Method == "dialogue.listen":
+				accept := canListen && active.live() && p != nil && p.DeviceID == device && p.TurnID == turn.TurnID && b.lookup() == active
+				if accept {
+					canListen = false
+					accept = b.device.listen()
+				}
+				if v1.Response(f.ID, v1.Result{Accepted: accept}).Write(conn) != nil {
+					return
+				}
 			case f.Method == "output.stop":
 				if active != nil && p != nil && p.DeviceID == device && p.TurnID == turn.TurnID && p.OutputID == output.OutputID {
 					active.stopped.Store(true)
+					played, timeout, canListen = nil, nil, false
 				}
 				if v1.Response(f.ID, v1.Result{Accepted: true}).Write(conn) != nil {
 					return
 				}
 			case f.Method == "native.forward":
-				accept := nativeAllowed && active.live() && p != nil && p.DeviceID == device && p.TurnID != "" && p.TurnID == turn.TurnID && p.Text != "" && !published && stopForward == nil && output.OutputID == ""
+				accept := nativeAllowed && recognized == nil && active.live() && (!b.localCommands || active.confirm) && (b.stock == nil || active.wire != nil) && p != nil && p.DeviceID == device && p.TurnID != "" && p.TurnID == turn.TurnID && p.Text != "" && !published && stopForward == nil && output.OutputID == ""
 				if v1.Response(f.ID, v1.Result{Accepted: accept}).Write(conn) != nil {
 					return
 				}
 				if accept {
-					ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+					timeout := 15 * time.Second
+					if b.stock != nil {
+						timeout = 20 * time.Second
+					}
+					ctx, cancel := context.WithTimeout(context.Background(), timeout)
 					stopForward = cancel
 					result := make(chan *nativeReply, 1)
 					native = result
-					go func(pcm []byte) { result <- b.upstream.forward(ctx, p.Text, pcm) }(original)
+					if b.stock != nil {
+						go func(a *phrase) { result <- b.stock.forward(ctx, a) }(active)
+					} else if b.localCommands {
+						go func() { result <- b.localVoice(ctx, p.Text) }()
+					} else {
+						go func(pcm []byte) { result <- b.upstream.forward(ctx, p.Text, pcm) }(original)
+					}
 				}
 			case active == nil:
 				continue
 			case f.Kind == "response":
+				if turn.TurnID != "" {
+					continue
+				}
 				if f.Result == nil || f.Result.TurnID == "" {
 					reset()
 					continue
@@ -224,6 +345,27 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 					if v1.Event("input.final", final).Write(conn) != nil {
 						return
 					}
+				} else if b.recognize != nil {
+					if !syncMute() {
+						return
+					}
+					if muted {
+						active.cancel()
+						continue
+					}
+					// Reserve a text turn first. The host can reject it without disclosing audio.
+					ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+					stopRecognition = cancel
+					result := make(chan string, 1)
+					recognized = result
+					go func(pcm []byte) {
+						text, err := b.recognize(ctx, pcm)
+						if err != nil || ctx.Err() != nil {
+							text = ""
+						}
+						result <- text
+					}(in)
+					in = nil
 				} else {
 					turn.StreamID = inputID
 					credits = f.Result.Credits
@@ -267,6 +409,9 @@ func (b *phrases) run(conn net.Conn, registered func()) {
 				close(active.ready)
 				fetched = active.fetched
 			case f.Method == "turn.finished":
+				if granted("device.state") {
+					b.device.indicate("idle", false)
+				}
 				reset()
 			}
 		}
