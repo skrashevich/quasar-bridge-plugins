@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "sequence": 1798668439144,
-  "expires": "2027-01-13T22:07:19.14387999Z",
+  "sequence": 1798682460607,
+  "expires": "2027-01-14T02:01:00.606424257Z",
   "entries": [
     {
       "id": "airplay",
       "name": "AirPlay",
       "summary": "Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "repository": "skrashevich/quasar-bridge-plugins",
       "repository_id": 1514731663,
       "owner_id": 15078499,
-      "release_id": 504574983,
-      "tag": "airplay-v1.3.0",
-      "manifest_sha256": "8c7d5a995e44409069e3922952519409a6af66d01019807d7711c3222e2507f2",
+      "release_id": 504787671,
+      "tag": "airplay-v1.4.0",
+      "manifest_sha256": "bcc87e7f0a8b70bae2d96a1c6c77ab4082dce24421148e5d355fc34f0ecada87",
       "targets": [
         "linux-arm64",
         "linux-armv7"
@@ -125,13 +125,13 @@
       "id": "soundcloud",
       "name": "SoundCloud",
       "summary": "Поиск треков, исполнителей, альбомов и плейлистов SoundCloud. Очередь и управление плеером колонки. Личная библиотека доступна после входа.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "repository": "skrashevich/quasar-bridge-plugins",
       "repository_id": 1514731663,
       "owner_id": 15078499,
-      "release_id": 504575201,
-      "tag": "soundcloud-v1.2.0",
-      "manifest_sha256": "6d32eacf99791db87af02c6f8756642b392d550ea4a60bdfee1ceb2e81ff0c0f",
+      "release_id": 504787816,
+      "tag": "soundcloud-v1.3.0",
+      "manifest_sha256": "8acf0ec0bc9c2a01738268ef69a463d819c41e0daa3f974822c469d85879b94d",
       "targets": [
         "linux-amd64",
         "linux-arm64",
@@ -170,6 +170,24 @@
       ]
     },
     {
+      "id": "subsonic",
+      "name": "Subsonic",
+      "summary": "Музыка с вашего сервера Subsonic. Поиск треков, альбомов и исполнителей, плейлисты, избранное и управление очередью на колонке.",
+      "version": "1.1.0",
+      "repository": "skrashevich/quasar-bridge-plugins",
+      "repository_id": 1514731663,
+      "owner_id": 15078499,
+      "release_id": 504787987,
+      "tag": "subsonic-v1.1.0",
+      "manifest_sha256": "5f53762595d3aebc44408295fe3e5a28883f9b3982cce1c3aa9d99b523e7d28c",
+      "targets": [
+        "linux-amd64",
+        "linux-arm64",
+        "linux-arm64@as09a",
+        "linux-armv7"
+      ]
+    },
+    {
       "id": "tinyasr",
       "name": "TinyASR",
       "summary": "Распознаёт русскую, английскую и украинскую речь на колонке. Модель и детектор конца фразы входят в пакет.",
@@ -188,13 +206,13 @@
       "id": "yt-music",
       "name": "YouTube Music",
       "summary": "Поиск, очередь и управление YouTube Music. Встроенный ytm-alice для Станции 2 и Xiaomi AS09A.",
-      "version": "1.2.1",
+      "version": "1.3.0",
       "repository": "skrashevich/quasar-bridge-plugins",
       "repository_id": 1514731663,
       "owner_id": 15078499,
-      "release_id": 504575068,
-      "tag": "yt-music-v1.2.1",
-      "manifest_sha256": "efb730d07fb009113f6b9eb634e83dc0f359a8aacc4ecb053bccedd89de0fa27",
+      "release_id": 504787748,
+      "tag": "yt-music-v1.3.0",
+      "manifest_sha256": "c37ef621e90b9d99bb7174a1ca385a374cf04aedc16c59353068fed9fc64cef5",
       "targets": [
         "linux-arm64@as09a",
         "linux-arm64@yandexstation_2"
