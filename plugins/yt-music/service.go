@@ -15,8 +15,10 @@ type request struct {
 	Method string `json:"method"`
 	Text   string `json:"text"`
 	Config struct {
-		Port int    `json:"port"`
-		Mode string `json:"player_mode"`
+		ServiceName    string `json:"service_name"`
+		ServiceAliases string `json:"service_aliases"`
+		Port           int    `json:"port"`
+		Mode           string `json:"player_mode"`
 	} `json:"config"`
 	Args struct {
 		Query  string `json:"query"`
@@ -58,6 +60,7 @@ func serve(in io.Reader, out io.Writer) error {
 			}
 			if p == nil {
 				p = localPanel(req.Config.Port)
+				p.voiceNames = req.Config.ServiceName + "," + req.Config.ServiceAliases
 			}
 			if err := p.start(req.Config.Mode, req.Config.Port); err != nil {
 				res.Error = err.Error()
@@ -137,12 +140,8 @@ func (p *panel) handle(req request) response {
 	}
 	if method != "status" {
 		query := req.Args.Query
-		if method == "play" && query == "" && req.Context.Prefix != "" {
-			words := strings.Fields(req.Text)
-			n := len(strings.Fields(req.Context.Prefix))
-			if len(words) > n {
-				query = strings.Trim(strings.Join(words[n:], " "), " «»?!")
-			}
+		if method == "play" && req.Text != "" {
+			query = p.spokenQuery(req)
 		}
 		msg, err := p.execute(method, req.Text, query)
 		if err != nil {

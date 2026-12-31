@@ -1,6 +1,9 @@
 package main
 
 type Config struct {
+	// Bridge expands the voice name. The network receiver uses Name.
+	ServiceName     string   `json:"service_name,omitempty"`
+	ServiceAliases  string   `json:"service_aliases,omitempty"`
 	Delay           string   `json:"delay_ms,omitempty"`
 	Volume          string   `json:"volume_db,omitempty"`
 	Disabled        bool     `json:"disabled"`

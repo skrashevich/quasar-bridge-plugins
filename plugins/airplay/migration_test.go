@@ -65,3 +65,15 @@ func TestReceiverSettings(t *testing.T) {
 		}
 	}
 }
+
+func TestVoiceNameDoesNotRenameReceiver(t *testing.T) {
+	t.Chdir(t.TempDir())
+	var req Request
+	if err := json.Unmarshal([]byte(`{"method":"start","config":{"name":"Speaker","service_name":"Приёмник","service_aliases":"аудио, плеер"}}`), &req, json.RejectUnknownMembers(true)); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := receiverConfig(*req.Config)
+	if err != nil || cfg.Name != "Speaker" {
+		t.Fatalf("network name %q, error %v", cfg.Name, err)
+	}
+}

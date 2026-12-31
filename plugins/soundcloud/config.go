@@ -3,6 +3,8 @@ package main
 import "errors"
 
 type Config struct {
+	ServiceName    string `json:"service_name,omitempty"`
+	ServiceAliases string `json:"service_aliases,omitempty"`
 	API            string `json:"api,omitempty"`
 	ClientID       string `json:"client_id,omitempty"`
 	ClientSecret   string `json:"client_secret,omitempty"`

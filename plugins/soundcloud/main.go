@@ -140,6 +140,45 @@ func serve(in io.Reader, out io.Writer, hc *http.Client) error {
 	return sc.Err()
 }
 
+// Canonicalize only the spoken provider, never a title, URL or panel input.
+// This also covers selection and controls when context sharing is off.
+func (req request) withServiceName(cfg Config) request {
+	if req.Text == "" || req.Args.Query != "" || cfg.ServiceName == "" {
+		return req
+	}
+	if req.Context.Prefix != "" && (req.Method == "play" || req.Method == "find" || req.Method == "select" || req.Method == "personal") {
+		return req
+	}
+	words := strings.Fields(req.Text)
+	if len(words) > 0 && strings.EqualFold(strings.TrimSuffix(words[0], ","), "алиса") {
+		words = words[1:]
+	}
+	start := 0
+	if len(words) > 1 && (strings.EqualFold(words[0], "включи") || strings.EqualFold(words[0], "найди")) {
+		start = 1
+		if strings.EqualFold(words[1], "в") || strings.EqualFold(words[1], "на") {
+			start = 2
+		}
+	}
+	longest := 0
+	for raw := range strings.SplitSeq(cfg.ServiceName+","+cfg.ServiceAliases, ",") {
+		name := strings.Fields(raw)
+		n := len(name)
+		if n <= longest || start+n > len(words) {
+			continue
+		}
+		spoken := strings.TrimSuffix(strings.Join(words[start:start+n], " "), ",")
+		want := strings.Join(name, " ")
+		if strings.EqualFold(spoken, want) || start == 2 && strings.EqualFold(spoken, want+"е") {
+			longest = n
+		}
+	}
+	if longest > 0 {
+		req.Text = strings.TrimSpace(strings.Join(words[:start], " ") + " SoundCloud " + strings.Join(words[start+longest:], " "))
+	}
+	return req
+}
+
 func (req request) query() string {
 	if q := strings.TrimSpace(req.Args.Query); q != "" {
 		return q

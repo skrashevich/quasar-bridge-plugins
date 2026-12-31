@@ -3,7 +3,7 @@
   "protocol": 1,
   "id": "soundcloud",
   "name": "SoundCloud",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "service": "stdio",
   "media": true,
   "playback": true,
@@ -26,6 +26,9 @@
     ]
   },
   "settings": {
+    "service_name": {"type": "string", "label": "Название сервиса для голосовых команд", "default": "саундклауд"},
+    "service_aliases": {"type": "string", "label": "Другие варианты произношения названия через запятую", "default": "саунд клауд, саундклоуд, саунд клоуд, soundcloud, sound cloud"},
+    "query_suffixes": {"type": "string", "label": "Окончания голосовых запросов через запятую", "default": ""},
     "api": {
       "type": "choice",
       "label": "Режим API",
@@ -92,19 +95,16 @@
       "effect": "write",
       "tool": "Включить трек, исполнителя, альбом, плейлист или ссылку SoundCloud по явной просьбе. Для альбома начни запрос со слова «альбом», для исполнителя — «исполнителя».",
       "prefixes": [
-        "саундклауд включи",
-        "саунд клауд включи",
-        "саундклоуд включи",
-        "саундклауд поставь",
-        "soundcloud включи",
-        "включи в саундклауд",
-        "включи в саундклауде",
-        "включи на саундклауде",
-        "включи на саундклауд",
-        "включи саундклауд",
-        "включи на soundcloud",
-        "включи в soundcloud",
-        "soundcloud play"
+        "{service_name} включи",
+        "{service_name} поставь",
+        "включи в {service_name}",
+        "включи в {service_name}е",
+        "включи на {service_name}е",
+        "включи на {service_name}",
+        "включи {service_name}",
+        "{service_name} play",
+        "включи {query} {music_source}",
+        "поставь {query} {music_source}"
       ],
       "parameters": {
         "query": {
@@ -125,12 +125,11 @@
       "effect": "read",
       "tool": "Найти до пяти треков в SoundCloud без запуска. Вернуть список для выбора по номеру.",
       "prefixes": [
-        "саундклауд найди",
-        "саунд клауд найди",
-        "найди в саундклауде",
-        "найди на саундклауде",
-        "soundcloud найди",
-        "soundcloud search"
+        "{service_name} найди",
+        "найди в {service_name}е",
+        "найди на {service_name}е",
+        "{service_name} search",
+        "найди {query} {music_source}"
       ],
       "parameters": {
         "query": {
@@ -150,9 +149,7 @@
       "effect": "write",
       "tool": "Включить выбранный пользователем номер из последнего поиска SoundCloud.",
       "prefixes": [
-        "саундклауд номер",
-        "саунд клауд номер",
-        "soundcloud номер"
+        "{service_name} номер"
       ],
       "parameters": {
         "number": {
@@ -175,8 +172,8 @@
       "effect": "read",
       "tool": "Назвать текущий трек SoundCloud.",
       "prefixes": [
-        "саундклауд что играет",
-        "саундклауд что сейчас играет"
+        "{service_name} что играет",
+        "{service_name} что сейчас играет"
       ],
       "exact": true
     },
@@ -187,7 +184,7 @@
       "effect": "read",
       "tool": "Показать текущий и следующие треки SoundCloud.",
       "prefixes": [
-        "саундклауд очередь"
+        "{service_name} очередь"
       ],
       "exact": true
     },
@@ -198,8 +195,8 @@
       "effect": "write",
       "tool": "Включить лайки пользователя в SoundCloud.",
       "prefixes": [
-        "саундклауд мои лайки",
-        "саундклауд избранное"
+        "{service_name} мои лайки",
+        "{service_name} избранное"
       ],
       "exact": true,
       "suppress_listening": true,
@@ -212,8 +209,8 @@
       "effect": "read",
       "tool": "Перечислить личные плейлисты SoundCloud.",
       "prefixes": [
-        "саундклауд мои плейлисты",
-        "саундклауд библиотека"
+        "{service_name} мои плейлисты",
+        "{service_name} библиотека"
       ],
       "exact": true,
       "timeout_ms": 45000
@@ -225,7 +222,7 @@
       "effect": "write",
       "tool": "Включить треки, загруженные пользователем в SoundCloud.",
       "prefixes": [
-        "саундклауд мои загрузки"
+        "{service_name} мои загрузки"
       ],
       "exact": true,
       "suppress_listening": true,
@@ -238,7 +235,7 @@
       "effect": "write",
       "tool": "Включить похожие на текущий трек SoundCloud.",
       "prefixes": [
-        "саундклауд похожее"
+        "{service_name} похожее"
       ],
       "exact": true,
       "suppress_listening": true,
@@ -251,9 +248,7 @@
       "effect": "write",
       "tool": "Включить личный плейлист SoundCloud по названию.",
       "prefixes": [
-        "саундклауд мой плейлист",
-        "soundcloud мой плейлист",
-        "саунд клауд мой плейлист"
+        "{service_name} мой плейлист"
       ],
       "parameters": {
         "query": {
@@ -274,9 +269,9 @@
       "effect": "write",
       "tool": "По явной просьбе добавить текущий трек SoundCloud в избранное (like) или удалить из него (unlike).",
       "prefixes": [
-        "саундклауд лайк",
-        "саундклауд убери лайк",
-        "саундклауд мне нравится"
+        "{service_name} лайк",
+        "{service_name} убери лайк",
+        "{service_name} мне нравится"
       ],
       "parameters": {
         "action": {
@@ -300,20 +295,20 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "саундклауд пауза",
-        "саундклауд продолжи",
-        "саундклауд дальше",
-        "саундклауд назад",
-        "саундклауд стоп",
-        "саундклауд сначала",
-        "саундклауд следующий",
-        "саундклауд предыдущий",
-        "саундклауд повтор",
-        "саундклауд повторяй всё",
-        "саундклауд выключи повтор",
-        "саундклауд перемешай",
-        "саундклауд не перемешивай",
-        "саундклауд перемотай"
+        "{service_name} пауза",
+        "{service_name} продолжи",
+        "{service_name} дальше",
+        "{service_name} назад",
+        "{service_name} стоп",
+        "{service_name} сначала",
+        "{service_name} следующий",
+        "{service_name} предыдущий",
+        "{service_name} повтор",
+        "{service_name} повторяй всё",
+        "{service_name} выключи повтор",
+        "{service_name} перемешай",
+        "{service_name} не перемешивай",
+        "{service_name} перемотай"
       ],
       "suppress_listening": true,
       "timeout_ms": 45000
@@ -346,14 +341,6 @@
       "suppress_listening": true,
       "timeout_ms": 45000
     }
-  },
-  "aliases": {
-    "саундклауд": [
-      "soundcloud",
-      "саунд клауд",
-      "саундклоуд",
-      "саунд клоуд"
-    ]
   },
   "panel": {
     "title": "SoundCloud",

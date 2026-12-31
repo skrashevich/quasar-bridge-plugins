@@ -3,7 +3,7 @@
   "protocol": 1,
   "id": "yt-music",
   "name": "YouTube Music",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "summary": "Поиск, очередь и управление YouTube Music. Встроенный ytm-alice для Станции 2 и Xiaomi AS09A.",
   "install_instructions": "На Станции 2 оставьте режим «Автоматически». Если на выбранном порту уже работает ytm-alice, расширение подключится к нему. Чтобы избежать повторной обработки фраз, отключите у внешнего плеера голосовые команды. Если плеера нет, расширение запустит встроенный.\n\nВход в Google необязателен. Для лайков и личных плейлистов нажмите «Войти по коду» в разделе YouTube Music.",
   "license": "Apache-2.0",
@@ -24,6 +24,9 @@
     ]
   },
   "settings": {
+    "service_name": {"type": "string", "label": "Название сервиса для голосовых команд", "default": "ютуб"},
+    "service_aliases": {"type": "string", "label": "Другие варианты произношения названия через запятую", "default": "youtube, ютюб, ютуб мьюзик, youtube music"},
+    "query_suffixes": {"type": "string", "label": "Окончания голосовых запросов через запятую", "default": ""},
     "player_mode": {
       "type": "choice",
       "label": "Плеер",
@@ -46,14 +49,12 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "ютуб включи",
-        "ютуб поставь",
-        "youtube включи",
-        "youtube поставь",
-        "ютуб, включи",
-        "ютуб, поставь",
-        "youtube, включи",
-        "youtube, поставь"
+        "{service_name} включи",
+        "{service_name} поставь",
+        "{service_name}, включи",
+        "{service_name}, поставь",
+        "включи {query} {music_source}",
+        "поставь {query} {music_source}"
       ],
       "example": "Ютуб включи вечерний джаз",
       "timeout_ms": 45000,
@@ -74,8 +75,7 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "ютуб рекомендации",
-        "youtube рекомендации"
+        "{service_name} рекомендации"
       ],
       "example": "Ютуб рекомендации",
       "timeout_ms": 45000,
@@ -88,8 +88,7 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "ютуб мои лайки",
-        "youtube мои лайки"
+        "{service_name} мои лайки"
       ],
       "example": "Ютуб мои лайки",
       "timeout_ms": 45000,
@@ -102,8 +101,7 @@
       "dialogue": "append",
       "effect": "read",
       "prefixes": [
-        "ютуб что играет",
-        "youtube что играет"
+        "{service_name} что играет"
       ],
       "example": "Ютуб что играет",
       "tool": "Узнать текущую композицию YouTube Music.",
@@ -114,8 +112,7 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "ютуб пауза",
-        "youtube пауза"
+        "{service_name} пауза"
       ],
       "example": "Ютуб пауза",
       "exact": true,
@@ -126,8 +123,7 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "ютуб продолжи",
-        "youtube продолжи"
+        "{service_name} продолжи"
       ],
       "example": "Ютуб продолжи",
       "exact": true,
@@ -138,10 +134,8 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "ютуб дальше",
-        "youtube дальше",
-        "ютуб следующая",
-        "youtube следующая"
+        "{service_name} дальше",
+        "{service_name} следующая"
       ],
       "example": "Ютуб дальше",
       "exact": true,
@@ -152,10 +146,8 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "ютуб назад",
-        "youtube назад",
-        "ютуб предыдущая",
-        "youtube предыдущая"
+        "{service_name} назад",
+        "{service_name} предыдущая"
       ],
       "example": "Ютуб назад",
       "exact": true,
@@ -166,8 +158,7 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "ютуб сначала",
-        "youtube сначала"
+        "{service_name} сначала"
       ],
       "example": "Ютуб сначала",
       "exact": true,
@@ -178,8 +169,7 @@
       "dialogue": "preserve",
       "effect": "write",
       "prefixes": [
-        "ютуб стоп",
-        "youtube стоп"
+        "{service_name} стоп"
       ],
       "example": "Ютуб стоп",
       "exact": true,
@@ -192,8 +182,7 @@
       "effect": "read",
       "tool": "Проверить ближайшие треки в очереди YouTube Music.",
       "prefixes": [
-        "ютуб очередь",
-        "youtube очередь"
+        "{service_name} очередь"
       ],
       "exact": true
     },

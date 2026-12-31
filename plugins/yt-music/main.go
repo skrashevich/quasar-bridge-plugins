@@ -90,19 +90,40 @@ func (p *panel) execute(action, text, query string) (string, error) {
 	return "Хорошо.", nil
 }
 
-// With context disabled only the default prefixes are known.
-// Keep punctuation inside the query and avoid guessing an unfamiliar prefix.
+// Bridge supplies the title for a named suffix. A custom prefix may also
+// arrive without context if the user chose not to share it.
+func (p *panel) spokenQuery(req request) string {
+	q := strings.TrimSpace(req.Args.Query)
+	if q == "" {
+		words := strings.Fields(req.Text)
+		if n := len(strings.Fields(req.Context.Prefix)); n > 0 && n <= len(words) {
+			q = strings.Trim(strings.Join(words[n:], " "), " «»?!")
+		} else {
+			q = searchWithNames(words, p.voiceNames)
+		}
+	}
+	if first, rest, ok := strings.Cut(q, " "); ok && (strings.EqualFold(first, "песню") || strings.EqualFold(first, "трек")) {
+		return strings.Trim(rest, " «»?!")
+	}
+	return q
+}
+
 func searchText(text string) string {
-	words := strings.Fields(text)
-	if len(words) < 3 {
-		return ""
+	return searchWithNames(strings.Fields(text), "ютуб,youtube")
+}
+
+func searchWithNames(words []string, names string) string {
+	for name := range strings.SplitSeq(names, ",") {
+		fields := strings.Fields(name)
+		n := len(fields)
+		if n == 0 || len(words) < n+2 || !strings.EqualFold(strings.TrimSuffix(strings.Join(words[:n], " "), ","), strings.Join(fields, " ")) {
+			continue
+		}
+		if strings.EqualFold(words[n], "включи") || strings.EqualFold(words[n], "поставь") {
+			return strings.Trim(strings.Join(words[n+1:], " "), " «»?!")
+		}
 	}
-	name := strings.ToLower(strings.TrimSuffix(words[0], ","))
-	verb := strings.ToLower(words[1])
-	if (name != "ютуб" && name != "youtube") || (verb != "включи" && verb != "поставь") {
-		return ""
-	}
-	return strings.Trim(strings.Join(words[2:], " "), " «»?!")
+	return ""
 }
 
 func (s state) trackName() string {

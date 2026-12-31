@@ -4,7 +4,7 @@
   "id": "airplay",
   "service": "stdio",
   "name": "AirPlay",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "summary": "Принимает звук с телефона или компьютера по локальной сети. Поддерживает голосовое управление и сохраняет данные сопряжения.",
   "install_instructions": "Подключите колонку и устройство отправителя к одной локальной сети. Для обнаружения колонки нужен mDNS.\nВключите гибридный режим Bridge. После установки откройте раздел «AirPlay» или скажите «Алиса, включи эйрплей». Затем выберите колонку на телефоне или компьютере.",
   "license": "Apache-2.0",
@@ -17,6 +17,8 @@
     ]
   },
   "settings": {
+    "service_name": {"type": "string", "label": "Название сервиса для голосовых команд", "default": "эйрплей"},
+    "service_aliases": {"type": "string", "label": "Другие варианты произношения названия через запятую", "default": "airplay, эйр плей, эир плей, аир плей, эирплей, аирплей, air play"},
     "name": {"type": "string", "label": "Имя приёмника", "default": ""},
     "interface": {"type": "string", "label": "Сетевой интерфейс", "default": ""},
     "listen_address": {"type": "string", "label": "Адрес и порт приёмника", "default": ""},
@@ -33,12 +35,12 @@
       "tool": "Включить приёмник AirPlay по явной просьбе. Пользователь выбирает колонку на своём устройстве.",
       "exact": true,
       "prefixes": [
-        "включи эйрплей",
-        "запусти airplay",
-        "активируй airplay",
-        "enable airplay",
-        "start airplay",
-        "turn on airplay"
+        "включи {service_name}",
+        "запусти {service_name}",
+        "активируй {service_name}",
+        "enable {service_name}",
+        "start {service_name}",
+        "turn on {service_name}"
       ],
       "suppress_listening": true
     },
@@ -50,12 +52,12 @@
       "tool": "Выключить приёмник AirPlay по просьбе пользователя. Для остановки только музыки используй media.",
       "exact": true,
       "prefixes": [
-        "выключи эйрплей",
-        "останови airplay",
-        "отключи airplay",
-        "disable airplay",
-        "stop airplay",
-        "turn off airplay"
+        "выключи {service_name}",
+        "останови {service_name}",
+        "отключи {service_name}",
+        "disable {service_name}",
+        "stop {service_name}",
+        "turn off {service_name}"
       ]
     },
     "status": {
@@ -66,15 +68,15 @@
       "tool": "Получить состояние приёмника AirPlay, подключения отправителя и воспроизведения.",
       "exact": true,
       "prefixes": [
-        "статус эйрплей",
-        "состояние airplay",
-        "проверь airplay",
-        "airplay работает",
-        "airplay включен",
-        "airplay включён",
-        "airplay status",
-        "is airplay on",
-        "is airplay running"
+        "статус {service_name}",
+        "состояние {service_name}",
+        "проверь {service_name}",
+        "{service_name} работает",
+        "{service_name} включен",
+        "{service_name} включён",
+        "{service_name} status",
+        "is {service_name} on",
+        "is {service_name} running"
       ],
       "timeout_ms": 1500
     },
@@ -118,17 +120,6 @@
     }
   },
   "media": true,
-  "aliases": {
-    "airplay": [
-      "эйр плей",
-      "эир плей",
-      "аир плей",
-      "эйрплей",
-      "эирплей",
-      "аирплей",
-      "air play"
-    ]
-  },
   "panel": {
     "title": "AirPlay",
     "description": "Включите приёмник и выберите колонку в списке AirPlay на телефоне или компьютере.",

@@ -118,7 +118,7 @@ func (p *player) handle(ctx context.Context, req request) response {
 			err = p.event(ctx, req, &res)
 		}
 	default:
-		err = p.execute(ctx, req.command(), req.Player.Available, req.Player.CanResume, &res)
+		err = p.execute(ctx, req.withServiceName(p.client.cfg).command(), req.Player.Available, req.Player.CanResume, &res)
 	}
 	if err != nil {
 		res.Message = failure(err)

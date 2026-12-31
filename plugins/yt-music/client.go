@@ -58,11 +58,12 @@ type login struct {
 	Expires int64  `json:"expires_at"`
 }
 type panel struct {
-	owned  *managedPlayer
-	login  login
-	last   state
-	origin string
-	client http.Client
+	voiceNames string
+	owned      *managedPlayer
+	login      login
+	last       state
+	origin     string
+	client     http.Client
 }
 
 func localPanel(port int) *panel {

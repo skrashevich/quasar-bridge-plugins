@@ -175,3 +175,31 @@ func TestServiceSession(t *testing.T) {
 		}
 	}
 }
+
+func TestNamedMusicSearch(t *testing.T) {
+	for _, tc := range []struct{ text, prefix, query, want string }{
+		{"Маяк включи джаз", "", "", "джаз"},
+		{"Мой маяк, поставь трек Синий рассвет", "", "", "Синий рассвет"},
+		{"Включи Синий рассвет из Маяка", "", "Синий рассвет", "Синий рассвет"},
+		{"Поставь песню Джаз на Маяке", "", "песню Джаз", "Джаз"},
+		{"Мой выбор трек Джаз", "Мой выбор", "", "Джаз"},
+		{"", "", "Трек номер 5", "Трек номер 5"},
+	} {
+		var sent atomic.Int32
+		p := fakePanel(t, func(w http.ResponseWriter, r *http.Request) {
+			var cmd command
+			if err := json.UnmarshalRead(r.Body, &cmd); err != nil || cmd.Action != "play" || cmd.Query != tc.want {
+				t.Errorf("%q: %+v %v", tc.text, cmd, err)
+			}
+			sent.Add(1)
+			fmt.Fprint(w, playing)
+		})
+		p.voiceNames = "Маяк, Мой маяк"
+		r := request{Text: tc.text, Method: "play"}
+		r.Context.Prefix = tc.prefix
+		r.Args.Query = tc.query
+		if res := p.handle(r); res.Error != "" || sent.Load() != 1 {
+			t.Fatal(res)
+		}
+	}
+}

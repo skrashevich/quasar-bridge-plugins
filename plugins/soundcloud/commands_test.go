@@ -50,3 +50,34 @@ func TestVoiceOverridesStaticArguments(t *testing.T) {
 		t.Fatal(c)
 	}
 }
+
+func TestNamedVoiceBindings(t *testing.T) {
+	cfg := Config{ServiceName: "Облако", ServiceAliases: "Облако звука, Радио"}
+	for _, tc := range []struct{ method, phrase, query, action, want string }{
+		{"play", "Облако включи Синий рассвет", "", "search", "синий рассвет"},
+		{"play", "Облако звука поставь трек Синий рассвет", "", "search", "синий рассвет"},
+		{"play", "Включи Синий рассвет из Облака", "Синий рассвет", "search", "синий рассвет"},
+		{"find", "Найди в радио Синий рассвет", "", "search", "синий рассвет"},
+		{"find", "Найди песню Синий рассвет на Облаке", "Синий рассвет", "search", "синий рассвет"},
+		{"select", "Облако номер два", "", "select", ""},
+		{"favorite", "Радио убери лайк", "", "unlike", ""},
+		{"control", "Алиса, Облако звука пауза", "", "pause", ""},
+		{"control", "Облако дальше", "", "next", ""},
+		{"control", "Облако перемотай назад 4 секунды", "", "seek", ""},
+		{"control", "Облако лайк", "", "", ""},
+		{"find", "Облако найди мои лайки", "мои лайки", "", ""},
+		{"play", "", "Синее облако", "search", "синее облако"},
+	} {
+		r := request{Method: tc.method, Text: tc.phrase}
+		r.Args.Query = tc.query
+		c := r.withServiceName(cfg).command()
+		if c.action != tc.action || c.query != tc.want || tc.method == "find" && c.action != "" && !c.find || c.action == "select" && c.number != 2 {
+			t.Errorf("%q: %+v", tc.phrase, c)
+		}
+	}
+	r := request{Method: "play", Text: "Облако запусти микс Свет"}
+	r.Context.Prefix = "облако запусти микс"
+	if c := r.withServiceName(cfg).command(); c.query != "свет" {
+		t.Fatal(c)
+	}
+}
