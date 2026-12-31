@@ -23,6 +23,28 @@ func (r request) query() string {
 	return strings.Trim(s, " «»?!.,")
 }
 
+// The panel can disable context sharing. Keep voice searches and selection
+// usable in this mode without rewriting the explicit query supplied by Bridge.
+func (r request) namedPrefix(c config) request {
+	if r.Context.Prefix != "" || r.Text == "" || r.Args.Query != "" {
+		return r
+	}
+	text := strings.Join(strings.Fields(r.Text), " ")
+	for raw := range strings.SplitSeq(c.ServiceName+","+c.ServiceAliases, ",") {
+		name := strings.TrimSpace(raw)
+		if name == "" {
+			continue
+		}
+		for _, prefix := range []string{name + " включи", name + " поставь", name + " найди", name + " номер", name + " play", name + " search", "включи " + name, "включи в " + name + "е", "включи на " + name + "е", "найди в " + name + "е"} {
+			if strings.HasPrefix(strings.ToLower(text)+" ", strings.ToLower(prefix)+" ") {
+				r.Context.Prefix = prefix
+				return r
+			}
+		}
+	}
+	return r
+}
+
 func (r request) selection() int {
 	if r.Text == "" {
 		return r.Args.Number

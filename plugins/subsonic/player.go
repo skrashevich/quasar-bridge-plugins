@@ -87,6 +87,7 @@ func (p *player) handle(ctx context.Context, r request) response {
 
 func (p *player) execute(ctx context.Context, r request) response {
 	c := p.relay.client
+	r = r.namedPrefix(c.cfg)
 	switch r.Method {
 	case "status":
 		return response{}

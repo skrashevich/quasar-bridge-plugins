@@ -202,3 +202,29 @@ func TestNamedMusicService(t *testing.T) {
 		}
 	}
 }
+
+func TestServiceNameWithoutContext(t *testing.T) {
+	cfg := config{ServiceName: "Маяк", ServiceAliases: "Мой маяк, Фонотека"}
+	for _, tc := range []struct{ text, query string }{
+		{"Маяк включи Синий рассвет", "Синий рассвет"},
+		{"Мой маяк найди Синий рассвет", "Синий рассвет"},
+		{"Включи в маяке Синий рассвет", "Синий рассвет"},
+		{"Фонотека поставь джаз", "джаз"},
+		{"Маяк включил песню", "Маяк включил песню"},
+	} {
+		r := request{Text: tc.text}
+		if got := r.namedPrefix(cfg).query(); got != tc.query {
+			t.Errorf("%s: %q", tc.text, got)
+		}
+	}
+	if n := (request{Text: "Маяк номер два"}).namedPrefix(cfg).selection(); n != 2 {
+		t.Errorf("number=%d", n)
+	}
+	for _, q := range []string{"Синий рассвет", "песню Синий рассвет", "трек Синий рассвет"} {
+		r := request{Method: "play", Text: "Включи " + q + " из Маяка"}
+		r.Args.Query = q
+		if _, title := r.namedPrefix(cfg).searchTerms(""); title != "Синий рассвет" {
+			t.Errorf("title=%q", title)
+		}
+	}
+}

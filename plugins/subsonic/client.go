@@ -17,11 +17,13 @@ import (
 )
 
 type config struct {
-	QuerySuffixes string `json:"query_suffixes"`
-	Server        string `json:"server_url"`
-	User          string `json:"username"`
-	Password      string `json:"password"`
-	Limit         int    `json:"queue_limit"`
+	ServiceName    string `json:"service_name"`
+	ServiceAliases string `json:"service_aliases"`
+	QuerySuffixes  string `json:"query_suffixes"`
+	Server         string `json:"server_url"`
+	User           string `json:"username"`
+	Password       string `json:"password"`
+	Limit          int    `json:"queue_limit"`
 }
 
 type client struct {
