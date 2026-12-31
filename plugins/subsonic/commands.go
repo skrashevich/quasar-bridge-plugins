@@ -44,11 +44,36 @@ func (r request) selection() int {
 	return n
 }
 
-func (r request) searchTerms() (string, string) {
+// For a provider at the end of the phrase, Bridge passes the leading
+// verb and noun in context.prefix. Require the complete service suffix
+// before sending any title from such a generic binding to the server.
+func (r request) musicQuery(suffixes string) string {
+	q := r.query()
+	if r.Args.Query != "" || r.Text == "" || strings.TrimSpace(suffixes) == "" {
+		return q
+	}
+	prefix := strings.ToLower(strings.Join(strings.Fields(r.Context.Prefix), " "))
+	prefix = strings.TrimPrefix(strings.TrimPrefix(prefix, "алиса, "), "алиса ")
+	switch prefix {
+	case "включи песню", "включи трек", "поставь песню", "поставь трек", "найди песню", "найди трек":
+		words := strings.Fields(q)
+		for raw := range strings.SplitSeq(suffixes, ",") {
+			suffix := strings.Fields(raw)
+			n := len(words) - len(suffix)
+			if len(suffix) > 0 && n >= 0 && strings.EqualFold(strings.Join(words[n:], " "), strings.Join(suffix, " ")) {
+				return strings.Trim(strings.Join(words[:n], " "), " «».,")
+			}
+		}
+		return ""
+	}
+	return q
+}
+
+func (r request) searchTerms(suffixes string) (string, string) {
 	if r.Method == "random" || r.Method == "starred" {
 		return r.Method, ""
 	}
-	q := r.query()
+	q := r.musicQuery(suffixes)
 	if r.Method == "play" {
 		switch strings.ToLower(q) {
 		case "избранное", "мои лайки":

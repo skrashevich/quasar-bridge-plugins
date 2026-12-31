@@ -3,7 +3,7 @@
   "protocol": 1,
   "id": "subsonic",
   "name": "Subsonic",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "service": "stdio",
   "media": true,
   "playback": true,
@@ -18,6 +18,7 @@
     "server_url": {"type": "string", "label": "Адрес сервера, например https://music.example.org", "default": ""},
     "username": {"type": "string", "label": "Логин Subsonic", "default": ""},
     "password": {"type": "secret", "label": "Пароль приложения Subsonic"},
+    "query_suffixes": {"type": "string", "label": "Окончания голосовых запросов через запятую", "default": ""},
     "queue_limit": {"type": "integer", "label": "Длина очереди от 1 до 100", "default": 25}
   },
   "actions": {

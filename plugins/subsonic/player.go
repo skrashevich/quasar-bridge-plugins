@@ -136,7 +136,7 @@ func (p *player) execute(ctx context.Context, r request) response {
 			p.results = nil
 			limit = min(limit, 5)
 		}
-		kind, q := r.searchTerms()
+		kind, q := r.searchTerms(c.cfg.QuerySuffixes)
 		songs, err := c.tracks(ctx, kind, q, limit)
 		if err != nil {
 			return response{Message: err.Error()}

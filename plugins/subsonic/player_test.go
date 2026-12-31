@@ -169,9 +169,36 @@ func TestVoiceQueries(t *testing.T) {
 		"Subsonic play track Demo":              {"track", "Demo"},
 		"Сабсоник включи 1984":                  {"", "1984"},
 	} {
-		kind, q := (request{Method: "play", Text: input}).searchTerms()
+		kind, q := (request{Method: "play", Text: input}).searchTerms("")
 		if kind != want[0] || q != want[1] {
 			t.Errorf("%s → %s, %s", input, kind, q)
+		}
+	}
+}
+
+func TestNamedMusicService(t *testing.T) {
+	const suffixes = "с пример музыки, из пример музыки, на пример музыке, sprimer музыки"
+	for _, tc := range []struct{ prefix, text, want string }{
+		{"включи песню", "Включи песню Синий рассвет с Пример музыки", "Синий рассвет"},
+		{"алиса, включи песню", "Алиса, включи песню «Синий рассвет» с пример музыки!", "Синий рассвет"},
+		{"поставь трек", "Поставь трек Тест из ПРИМЕР музыки", "Тест"},
+		{"включи песню", "Включи песню Синий рассвет sprimer музыки", "Синий рассвет"},
+		{"включи песню", "Включи песню Неsprimer музыки", ""},
+		{"найди песню", "Найди песню Тест на пример музыке", "Тест"},
+		{"включи песню", "Включи песню на другой музыке", ""},
+		{"включи песню", "Включи песню с пример музыки", ""},
+		{"включи песню", "Включи песню Тест с пример музыки завтра", ""},
+		{"включи песню", "Включи песню Тест", ""},
+		{"пример включи", "Пример включи Синий рассвет", "Синий рассвет"},
+	} {
+		r := request{Method: "play", Text: tc.text}
+		r.Context.Prefix = tc.prefix
+		if got := r.musicQuery(suffixes); got != tc.want {
+			t.Errorf("%q: %q, want %q", tc.text, got, tc.want)
+		}
+		r.Args.Query = "Тест с пример музыки"
+		if got := r.musicQuery(suffixes); got != r.Args.Query {
+			t.Error("changed explicit panel query")
 		}
 	}
 }
