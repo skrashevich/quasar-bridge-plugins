@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "protocol": 1,
+  "id": "subsonic",
+  "name": "Subsonic",
+  "version": "1.0.0",
+  "service": "stdio",
+  "media": true,
+  "playback": true,
+  "context": true,
+  "autostart": true,
+  "summary": "Музыка с вашего сервера Subsonic. Поиск треков, альбомов и исполнителей, плейлисты, избранное и управление очередью на колонке.",
+  "install_instructions": "Нужны Bridge на самой колонке и сервер с Subsonic API 1.13 или новее. В настройках укажите адрес сервера, логин и пароль приложения. Откройте раздел Subsonic и нажмите «Проверить подключение». Для запуска из панели подключите одну колонку.\n\nПлагин отправляет запросы поиска, логин и токен серверу из настроек. Используйте HTTPS. Адрес 127.0.0.1 нужен для передачи музыки плееру на том же устройстве. Сервер должен отдавать MP3 или уметь преобразовывать аудио в MP3.",
+  "license": "Apache-2.0",
+  "data_version": 1,
+  "uses": {"storage": false, "network": ["127.0.0.1"]},
+  "settings": {
+    "server_url": {"type": "string", "label": "Адрес сервера, например https://music.example.org", "default": ""},
+    "username": {"type": "string", "label": "Логин Subsonic", "default": ""},
+    "password": {"type": "secret", "label": "Пароль приложения Subsonic"},
+    "queue_limit": {"type": "integer", "label": "Длина очереди от 1 до 100", "default": 25}
+  },
+  "actions": {
+    "start": {"title": "Запустить службу", "example": "Запусти службу Subsonic", "effect": "write"},
+    "status": {"title": "Проверить состояние", "example": "Состояние службы Subsonic", "effect": "read"},
+    "stop": {"title": "Остановить службу", "example": "Останови службу Subsonic", "effect": "write"},
+    "check": {"title": "Проверить подключение", "example": "Проверь подключение к Subsonic", "effect": "read", "timeout_ms": 15000},
+    "play": {
+      "title": "Включить", "example": "Сабсоник включи джаз", "effect": "write",
+      "tool": "Включить музыку из Subsonic. Для конкретной коллекции начни запрос со слова «альбом», «исполнителя» или «плейлист».",
+      "prefixes": ["сабсоник включи", "саб соник включи", "субсоник включи", "суб соник включи", "subsonic включи", "сабсоник поставь", "включи сабсоник", "включи в сабсонике", "включи на сабсонике", "включи в subsonic", "subsonic play"],
+      "parameters": {"query": {"type": "string", "label": "Трек, исполнитель, альбом или плейлист"}},
+      "voice_arguments": {"query": ""}, "suppress_listening": true, "timeout_ms": 15000
+    },
+    "find": {
+      "title": "Найти треки", "example": "Сабсоник найди джаз", "effect": "read", "dialogue": "append",
+      "tool": "Найти до пяти треков на сервере Subsonic для выбора по номеру без воспроизведения.",
+      "prefixes": ["сабсоник найди", "саб соник найди", "субсоник найди", "суб соник найди", "subsonic найди", "найди в сабсонике", "найди в subsonic", "subsonic search"],
+      "parameters": {"query": {"type": "string", "label": "Что найти"}},
+      "voice_arguments": {"query": ""}, "timeout_ms": 15000
+    },
+    "select": {
+      "title": "Включить по номеру", "example": "Сабсоник номер два", "effect": "write",
+      "tool": "Включить выбранный пользователем трек из последних результатов поиска Subsonic.",
+      "prefixes": ["сабсоник номер", "саб соник номер", "субсоник номер", "суб соник номер", "subsonic номер"],
+      "parameters": {"number": {"type": "integer", "minimum": 1, "maximum": 5, "label": "Номер результата"}},
+      "voice_arguments": {"number": 1}, "suppress_listening": true
+    },
+    "starred": {
+      "title": "Избранное", "example": "Сабсоник избранное", "effect": "write",
+      "tool": "Включить избранные треки пользователя в Subsonic.",
+      "prefixes": ["сабсоник избранное", "сабсоник мои лайки"],
+      "exact": true, "suppress_listening": true, "timeout_ms": 15000
+    },
+    "random": {
+      "title": "Случайные треки", "example": "Сабсоник случайная музыка", "effect": "write",
+      "tool": "Включить случайные треки из библиотеки Subsonic.",
+      "prefixes": ["сабсоник случайная музыка", "сабсоник вперемешку"],
+      "exact": true, "suppress_listening": true, "timeout_ms": 15000
+    },
+    "library": {
+      "title": "Мои плейлисты", "example": "Сабсоник мои плейлисты", "effect": "read",
+      "tool": "Перечислить до десяти плейлистов Subsonic.",
+      "prefixes": ["сабсоник мои плейлисты", "сабсоник плейлисты"], "exact": true, "timeout_ms": 15000
+    },
+    "what": {
+      "title": "Что играет", "example": "Сабсоник что играет", "effect": "read", "dialogue": "append",
+      "tool": "Назвать текущий трек Subsonic.",
+      "prefixes": ["сабсоник что играет", "сабсоник что сейчас играет"], "exact": true
+    },
+    "queue": {
+      "title": "Очередь", "example": "Сабсоник очередь", "effect": "read",
+      "tool": "Перечислить текущий и следующие треки Subsonic.",
+      "prefixes": ["сабсоник очередь"], "exact": true
+    },
+    "control": {
+      "title": "Команды плеера", "example": "Сабсоник пауза", "effect": "write",
+      "prefixes": ["сабсоник пауза", "сабсоник продолжи", "сабсоник стоп", "сабсоник дальше", "сабсоник назад", "сабсоник сначала", "сабсоник следующий", "сабсоник предыдущий"],
+      "exact": true, "suppress_listening": true
+    },
+    "media": {
+      "title": "Управление музыкой", "example": "Следующий трек", "effect": "write",
+      "tool": "Управлять активной очередью Subsonic.",
+      "parameters": {"action": {"type": "string", "label": "Команда", "enum": ["pause", "resume", "stop", "previous", "next", "restart"]}},
+      "suppress_listening": true
+    }
+  },
+  "aliases": {"сабсоник": ["subsonic", "саб соник", "субсоник", "суб соник"]},
+  "panel": {
+    "title": "Subsonic",
+    "description": "Укажите название трека или начните запрос со слова «альбом», «исполнителя» или «плейлист». Чтобы выбрать трек по номеру, сначала нажмите «Найти треки».",
+    "fields": [
+      {"key": "state", "label": "Служба", "values": {"running": "Работает", "stopped": "Остановлена"}},
+      {"key": "playback_state", "label": "Плеер", "values": {"playing": "Играет", "paused": "На паузе", "stopped": "Остановлен"}},
+      {"key": "track", "label": "Композиция"},
+      {"key": "time", "label": "Время"},
+      {"key": "position", "label": "В очереди"},
+      {"key": "up_next", "label": "Далее"},
+      {"key": "results", "label": "Результаты поиска"}
+    ],
+    "controls": [
+      {"action": "play"}, {"action": "find"}, {"action": "select"},
+      {"action": "media", "label": "Назад", "arguments": {"action": "previous"}, "when": "connected"},
+      {"action": "media", "label": "Пауза", "arguments": {"action": "pause"}, "when": "connected"},
+      {"action": "media", "label": "Продолжить", "arguments": {"action": "resume"}, "when": "connected"},
+      {"action": "media", "label": "Дальше", "arguments": {"action": "next"}, "when": "connected"},
+      {"action": "media", "label": "С начала", "arguments": {"action": "restart"}, "when": "connected"},
+      {"action": "media", "label": "Стоп", "arguments": {"action": "stop"}, "when": "connected"},
+      {"action": "queue"}, {"action": "random"}, {"action": "starred"}, {"action": "library"},
+      {"action": "check"}, {"action": "start"}, {"action": "stop"}
+    ]
+  }
+}

@@ -2,7 +2,7 @@
 
 В одном репозитории можно вести любое количество независимых плагинов. Оставьте нужные папки и добавьте свои в `plugins/`. Имена папок в этом шаблоне совпадают с `id` из манифестов.
 
-- **Плагины для колонки** — YouTube Music (`yt-music`) и SoundCloud (`soundcloud`).
+- **Плагины для колонки** — YouTube Music (`yt-music`), SoundCloud (`soundcloud`) и Subsonic (`subsonic`).
 - **Примеры для разработчиков** — счётчик (`counter`), секундомер (`stopwatch`), состояние колонки (`station-status`) и список покупок (`shopping-list`).
 
 ```text
@@ -25,6 +25,12 @@ plugins/
     main.go
     client.go
     build.sh
+  subsonic/
+    plugin.base.json
+    main.go
+    client.go
+    …
+    build.sh
   soundcloud/
     plugin.base.json
     main.go
@@ -45,6 +51,7 @@ python3 build.py counter
 # Для комплекта ytm-alice нужны curl, patch, tar и zstd
 python3 build.py yt-music
 python3 build.py soundcloud
+python3 build.py subsonic
 ```
 
 Каждая команда формирует собственную папку `dist/<id>/`, в которой лежат `plugin.json` и готовые файлы. Другие плагины пересобирать не нужно. Для проверки на устройстве выберите файлы из одной папки в **Расширения → Установить из файлов**. Для собственного плагина скопируйте папку примера, смените `id`, имя каталога, описания и действия. Указывайте собственную версию в каждом манифесте.

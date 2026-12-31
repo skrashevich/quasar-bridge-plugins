@@ -5,6 +5,7 @@
   "airplay": "airplay",
   "yt-music": "yt-music",
   "soundcloud": "soundcloud",
+  "subsonic": "subsonic",
   "shopping-list": "examples/shopping-list",
   "stopwatch": "examples/stopwatch",
   "count-question": "template/go",

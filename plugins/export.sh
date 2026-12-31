@@ -19,7 +19,7 @@ copy_plugin() {
             done
             cp "$root/template/go/bundle.py" "$2/"
             return ;;
-        yt-music|soundcloud|rubert|as09a) src="$root/$1" ;;
+        yt-music|soundcloud|subsonic|rubert|as09a) src="$root/$1" ;;
         counter|station-status|shopping-list|stopwatch) src="$root/examples/$1" ;;
         *) echo "unknown plugin: $1" >&2; exit 1 ;;
     esac
@@ -85,7 +85,7 @@ if [ "$1" = collection ]; then
     cp "$root/template/collection/release.yml" "$2/.github/workflows/"
     cp "$root/template/collection/build.py" "$root/template/collection/README.md" "$2/"
     printf '/dist/\n' > "$2/.gitignore"
-    for plugin in counter station-status shopping-list yt-music soundcloud stopwatch; do
+    for plugin in counter station-status shopping-list yt-music soundcloud subsonic stopwatch; do
         copy_plugin "$plugin" "$2/plugins/$plugin" collection
     done
 else

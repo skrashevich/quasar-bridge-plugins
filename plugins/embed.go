@@ -13,5 +13,5 @@ var ReceiverDefaults []byte
 // references Scripts and ReceiverDefaults, not these test fixtures.
 //
 //go:embed template/*/*.json examples/*/*.json examples/stopwatch/*.sh
-//go:embed airplay/plugin.base.json rubert/plugin.base.json soundcloud/plugin.base.json tinyasr/plugin.base.json yt-music/plugin.base.json
+//go:embed airplay/plugin.base.json rubert/plugin.base.json soundcloud/plugin.base.json subsonic/plugin.base.json tinyasr/plugin.base.json yt-music/plugin.base.json
 var Fixtures embed.FS
